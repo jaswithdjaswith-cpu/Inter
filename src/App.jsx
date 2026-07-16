@@ -213,7 +213,7 @@ export default function App() {
             
             {/* Scroll Progress Bar */}
             <div 
-              className="fixed top-0 left-0 h-1 bg-gradient-to-r from-emerald-400 via-blue-500 to-purple-600 z-50 transition-all duration-100"
+              className="fixed top-0 left-0 h-[2px] scroll-progress-bar z-50 transition-all duration-100"
               style={{ width: `${scrollProgress * 100}%` }}
             />
 
@@ -331,88 +331,67 @@ export default function App() {
               )}
             </AnimatePresence>
 
-            {/* Premium Animated Footer */}
-            <footer className={`border-t py-12 px-6 relative overflow-hidden z-10 ${
-              darkMode ? 'bg-[#060a16] border-white/5 text-gray-400' : 'bg-gray-100 border-black/10 text-gray-600'
+            {/* Premium Footer */}
+            <footer className={`border-t py-14 px-6 relative overflow-hidden z-10 ${
+              darkMode ? 'bg-[#070c1a] border-white/[0.05] text-[#8b9cc0]' : 'bg-gray-50 border-black/[0.07] text-gray-500'
             }`}>
-              {/* Decorative vertical lines */}
-              <div className="absolute top-0 left-1/4 bottom-0 w-[1px] bg-gradient-to-b from-white/5 to-transparent pointer-events-none" />
-              <div className="absolute top-0 right-1/4 bottom-0 w-[1px] bg-gradient-to-b from-white/5 to-transparent pointer-events-none" />
+              {/* Subtle grid */}
+              <div
+                className="absolute inset-0 pointer-events-none opacity-[0.015]"
+                style={{
+                  backgroundImage: `linear-gradient(rgba(255,255,255,0.5) 1px, transparent 1px),linear-gradient(90deg, rgba(255,255,255,0.5) 1px, transparent 1px)`,
+                  backgroundSize: '60px 60px',
+                }}
+              />
 
-              <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+              <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 items-center relative z-10">
                 
                 {/* Brand */}
                 <div className="md:col-span-5 text-left">
-                  <div className="flex items-center space-x-2.5 mb-3">
-                    <div className="p-1.5 rounded-lg bg-gradient-to-r from-emerald-400 to-blue-500 text-white shadow-md">
-                      <Globe className="w-4.5 h-4.5" />
+                  <div className="flex items-center gap-2.5 mb-3">
+                    <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#00d68f] to-[#3b82f6] flex items-center justify-center shadow-lg shadow-emerald-500/20">
+                      <Globe className="w-4 h-4 text-white" />
                     </div>
-                    <span className={`text-lg font-extrabold font-display tracking-wider ${darkMode ? 'text-white' : 'text-gray-900'}`}>
-                      AI TRANSLATOR PRO
+                    <span className={`text-base font-bold font-display tracking-tight ${darkMode ? 'text-white' : 'text-gray-900'}`}>
+                      AI Translator <span className="text-[#00d68f]">Pro</span>
                     </span>
                   </div>
-                  <p className="text-xs max-w-sm leading-relaxed text-gray-500">
-                    Break Language Barriers with Artificial Intelligence. Experience luxurious translation layouts utilizing neural cloud networks.
+                  <p className={`text-xs max-w-xs leading-relaxed ${darkMode ? 'text-[#4a5a7a]' : 'text-gray-400'}`}>
+                    Break language barriers with neural AI. Real-time translation across 100+ languages with voice, OCR, and file support.
                   </p>
                 </div>
 
-                {/* Tagline Middle */}
-                <div className="md:col-span-4 text-left md:text-center text-xs font-bold uppercase tracking-widest text-emerald-400/80">
-                  <span>AI TRANSLATION SIMPLIFIED</span>
+                {/* Tagline */}
+                <div className="md:col-span-4 text-left md:text-center">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#00d68f]/70">Neural Translation · Powered by AI</p>
                 </div>
 
-                {/* Developer Profile & Social Media Links */}
-                <div className="md:col-span-3 flex flex-col items-start md:items-end space-y-4">
-                  <span className="text-xs font-sans">
-                    Built with <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500 inline mx-0.5 animate-pulse" /> for Artificial Intelligence Internship
+                {/* Links */}
+                <div className="md:col-span-3 flex flex-col items-start md:items-end gap-4">
+                  <span className={`text-xs font-sans ${darkMode ? 'text-[#4a5a7a]' : 'text-gray-400'}`}>
+                    Built with <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500 inline mx-0.5 animate-pulse" /> for AI Internship
                   </span>
-                  
-                  <div className="flex items-center space-x-3.5">
-                    {/* Developer details */}
-                    <span className="text-[10px] uppercase font-bold tracking-wider text-gray-500">Dev: Antigravity</span>
-                    
-                    {/* Github link */}
-                    <motion.a
-                      whileHover={{ y: -3, scale: 1.1 }}
-                      href="https://github.com"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="hover:text-emerald-400 transition-colors"
-                      title="Github Profile"
-                    >
-                      <FaGithub className="w-4.5 h-4.5" />
+                  <div className="flex items-center gap-4">
+                    <span className={`text-[10px] uppercase font-bold tracking-wider ${darkMode ? 'text-[#4a5a7a]' : 'text-gray-400'}`}>Dev: Jaswin</span>
+                    <motion.a whileHover={{ y: -3, scale: 1.1 }} href="https://github.com" target="_blank" rel="noopener noreferrer" className="hover:text-[#00d68f] transition-colors">
+                      <FaGithub className="w-4 h-4" />
                     </motion.a>
-
-                    {/* LinkedIn Link */}
-                    <motion.a
-                      whileHover={{ y: -3, scale: 1.1 }}
-                      href="https://linkedin.com"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="hover:text-emerald-400 transition-colors"
-                      title="LinkedIn Profile"
-                    >
-                      <FaLinkedin className="w-4.5 h-4.5" />
+                    <motion.a whileHover={{ y: -3, scale: 1.1 }} href="https://linkedin.com" target="_blank" rel="noopener noreferrer" className="hover:text-[#00d68f] transition-colors">
+                      <FaLinkedin className="w-4 h-4" />
                     </motion.a>
-
-                    {/* Email Link */}
-                    <motion.a
-                      whileHover={{ y: -3, scale: 1.1 }}
-                      href="mailto:developer@aitranslatorpro.com"
-                      className="hover:text-emerald-400 transition-colors"
-                      title="Email Contact"
-                    >
-                      <Mail className="w-4.5 h-4.5" />
+                    <motion.a whileHover={{ y: -3, scale: 1.1 }} href="mailto:developer@aitranslatorpro.com" className="hover:text-[#00d68f] transition-colors">
+                      <Mail className="w-4 h-4" />
                     </motion.a>
                   </div>
                 </div>
-
               </div>
 
-              {/* Sub-footer copyright */}
-              <div className="max-w-7xl mx-auto mt-8 pt-8 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between text-[10px] text-gray-600 font-bold uppercase tracking-wider">
+              {/* Sub-footer */}
+              <div className={`max-w-7xl mx-auto mt-10 pt-8 border-t flex flex-col sm:flex-row items-center justify-between text-[10px] font-semibold uppercase tracking-widest relative z-10 ${
+                darkMode ? 'border-white/[0.04] text-[#4a5a7a]' : 'border-black/[0.05] text-gray-400'
+              }`}>
                 <span>© 2026 AI Translator Pro. All rights reserved.</span>
-                <span>Version 1.0.0 (Beta)</span>
+                <span className="mt-2 sm:mt-0">Version 1.0.0 Beta</span>
               </div>
             </footer>
 

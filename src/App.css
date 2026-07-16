@@ -1,11 +1,13 @@
-/* AI Translator Pro Custom Stylesheet */
-.text-gradient {
-  background: linear-gradient(135deg, #10b981 0%, #3b82f6 50%, #8b5cf6 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+/* AI Translator Pro — App-Level Overrides */
+
+/* Scroll progress bar shimmer */
+.scroll-progress-bar {
+  background: linear-gradient(90deg, #00d68f 0%, #3b82f6 50%, #8b5cf6 100%);
+  background-size: 200% 100%;
+  animation: shimmer 3s linear infinite;
 }
 
-.bg-gradient-premium {
-  background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(59, 130, 246, 0.1) 50%, rgba(139, 92, 246, 0.1) 100%);
+/* Page fade wrapper */
+.page-transition {
+  animation: fadeInUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
 }

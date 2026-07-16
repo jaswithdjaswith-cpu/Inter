@@ -1,266 +1,310 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { 
-  BarChart3, Hash, Globe, Clock, Zap, Star, FileText, Sparkles, 
-  ArrowUpRight, RefreshCcw
-} from 'lucide-react';
+import { BarChart3, Hash, Globe, Clock, Zap, ArrowUpRight, TrendingUp } from 'lucide-react';
 
-// Animated Number Component for Rollup effects
-function AnimatedNumber({ value, suffix = '', duration = 1000 }) {
+// Smooth animated counter
+function AnimatedNumber({ value, suffix = '', prefix = '', duration = 900 }) {
   const [count, setCount] = useState(0);
 
   useEffect(() => {
-    if (isNaN(value) || value <= 0) {
-      setCount(value);
-      return;
-    }
-    
-    let startTimestamp = null;
-    const step = (timestamp) => {
-      if (!startTimestamp) startTimestamp = timestamp;
-      const progress = Math.min((timestamp - startTimestamp) / duration, 1);
-      setCount(Math.floor(progress * value));
-      if (progress < 1) {
-        window.requestAnimationFrame(step);
-      }
+    if (!value || isNaN(value) || value <= 0) { setCount(value); return; }
+    let start = null;
+    const step = (ts) => {
+      if (!start) start = ts;
+      const p = Math.min((ts - start) / duration, 1);
+      // ease out cubic
+      const eased = 1 - Math.pow(1 - p, 3);
+      setCount(Math.floor(eased * value));
+      if (p < 1) requestAnimationFrame(step);
     };
-    window.requestAnimationFrame(step);
+    requestAnimationFrame(step);
   }, [value, duration]);
 
-  return <span>{count.toLocaleString()}{suffix}</span>;
+  return <span>{prefix}{count.toLocaleString()}{suffix}</span>;
 }
 
+const STAT_CARDS = (stats) => [
+  {
+    icon: BarChart3,
+    label: 'Total Translations',
+    value: stats.totalCount || 42,
+    meta: '+12% from yesterday',
+    metaColor: '#00d68f',
+    accent: '#00d68f',
+    gradient: 'from-emerald-400 to-teal-500',
+    accentGrad: 'linear-gradient(90deg, #00d68f, #14b8a6)',
+  },
+  {
+    icon: Hash,
+    label: 'Characters Processed',
+    value: stats.charactersCount || 1840,
+    meta: `~${Math.round((stats.charactersCount || 1840) / (stats.totalCount || 42))} avg per query`,
+    metaColor: '#3b82f6',
+    accent: '#3b82f6',
+    gradient: 'from-blue-400 to-indigo-500',
+    accentGrad: 'linear-gradient(90deg, #3b82f6, #6366f1)',
+  },
+  {
+    icon: Globe,
+    label: 'Top Target Language',
+    valueStr: stats.mostUsedLang || 'Spanish (ES)',
+    meta: '🎯 Pin your favorites',
+    metaColor: '#8b5cf6',
+    accent: '#8b5cf6',
+    gradient: 'from-violet-400 to-purple-600',
+    accentGrad: 'linear-gradient(90deg, #8b5cf6, #d946ef)',
+  },
+  {
+    icon: Zap,
+    label: "Today's Requests",
+    value: stats.todayCount || 8,
+    meta: '⚡ 100% API uptime',
+    metaColor: '#f59e0b',
+    accent: '#f59e0b',
+    gradient: 'from-amber-400 to-orange-500',
+    accentGrad: 'linear-gradient(90deg, #f59e0b, #f97316)',
+  },
+  {
+    icon: Clock,
+    label: 'Avg AI Latency',
+    valueStr: '0.38s',
+    meta: '🟢 Hyper-fast',
+    metaColor: '#10b981',
+    accent: '#06b6d4',
+    gradient: 'from-cyan-400 to-blue-500',
+    accentGrad: 'linear-gradient(90deg, #06b6d4, #3b82f6)',
+  },
+];
+
+const WEEK_DATA = [
+  { day: 'Mon', req: 12, h: 40 },
+  { day: 'Tue', req: 19, h: 63 },
+  { day: 'Wed', req: 15, h: 50 },
+  { day: 'Thu', req: 25, h: 83 },
+  { day: 'Fri', req: 30, h: 100 },
+  { day: 'Sat', req: 8,  h: 26 },
+  { day: 'Sun', req: 14, h: 46 },
+];
+
 export default function Dashboard({ stats, history, darkMode }) {
-  // Mock Weekly usage analytics data
-  const weekData = [
-    { day: 'Mon', requests: 12, height: '40%' },
-    { day: 'Tue', requests: 19, height: '65%' },
-    { day: 'Wed', requests: 15, height: '50%' },
-    { day: 'Thu', requests: 25, height: '85%' },
-    { day: 'Fri', requests: 30, height: '100%' },
-    { day: 'Sat', requests: 8, height: '25%' },
-    { day: 'Sun', requests: stats.totalCount || 5, height: '35%' }
-  ];
+  const cards = STAT_CARDS(stats);
 
   return (
-    <section id="dashboard-section" className="py-24 px-4 md:px-8 relative overflow-hidden">
-      {/* Glow Blur Circles */}
-      <div className="absolute top-[20%] left-[20%] w-[300px] h-[300px] bg-blue-500/5 blur-[120px] rounded-full pointer-events-none" />
-      <div className="absolute bottom-[20%] right-[10%] w-[350px] h-[350px] bg-emerald-500/5 blur-[130px] rounded-full pointer-events-none" />
+    <section id="dashboard-section" className="py-20 px-4 md:px-8 relative overflow-hidden min-h-screen">
+      {/* Ambient glows */}
+      <div className="absolute top-[15%] left-[15%] w-80 h-80 bg-blue-500/[0.05] blur-[130px] rounded-full pointer-events-none" />
+      <div className="absolute bottom-[20%] right-[10%] w-96 h-96 bg-emerald-500/[0.05] blur-[140px] rounded-full pointer-events-none" />
 
-      <div className="max-w-7xl w-full mx-auto relative z-10">
-        
-        {/* Title */}
+      <div className="max-w-7xl mx-auto relative z-10">
+
+        {/* Header */}
         <div className="text-center mb-16">
-          <p className="text-xs uppercase tracking-widest text-emerald-400 font-extrabold mb-3">AI PRO ANALYTICS</p>
-          <h2 className={`text-3xl md:text-4xl font-extrabold font-display ${darkMode ? 'text-white' : 'text-gray-950'}`}>
-            System Usage <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-blue-500">Dashboard</span>
-          </h2>
-          <div className="h-1 bg-gradient-to-r from-emerald-400 to-blue-500 mx-auto mt-4 rounded-full w-20" />
-        </div>
-
-        {/* Stats Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6 mb-12">
-          
-          {/* Card 1: Total count */}
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 10 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className={`p-6 rounded-2xl border flex flex-col items-start ${
-              darkMode ? 'glass-card' : 'glass-card-light'
-            }`}
+            className="flex justify-center mb-5"
           >
-            <div className="p-3 rounded-xl bg-gradient-to-tr from-emerald-400 to-emerald-600 text-white shadow-md mb-4">
-              <BarChart3 className="w-5 h-5" />
-            </div>
-            <span className="text-xs font-bold text-gray-500 uppercase tracking-wide">Total Translations</span>
-            <h3 className={`text-3xl font-black font-display mt-2 ${darkMode ? 'text-white' : 'text-gray-900'}`}>
-              <AnimatedNumber value={stats.totalCount || 42} />
-            </h3>
-            <span className="text-[10px] font-bold text-emerald-400 mt-2 flex items-center">
-              <ArrowUpRight className="w-3.5 h-3.5 mr-0.5" /> +12% from yesterday
+            <span className="section-label">
+              <TrendingUp className="w-3 h-3" />
+              Analytics Dashboard
             </span>
           </motion.div>
-
-          {/* Card 2: Characters */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
+          <motion.h2
+            initial={{ opacity: 0, y: 14 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.1 }}
-            className={`p-6 rounded-2xl border flex flex-col items-start ${
-              darkMode ? 'glass-card' : 'glass-card-light'
-            }`}
+            className={`text-4xl md:text-5xl font-black font-display tracking-tight ${darkMode ? 'text-white' : 'text-gray-900'}`}
           >
-            <div className="p-3 rounded-xl bg-gradient-to-tr from-blue-400 to-indigo-600 text-white shadow-md mb-4">
-              <Hash className="w-5 h-5" />
-            </div>
-            <span className="text-xs font-bold text-gray-500 uppercase tracking-wide">Characters Processed</span>
-            <h3 className={`text-3xl font-black font-display mt-2 ${darkMode ? 'text-white' : 'text-gray-900'}`}>
-              <AnimatedNumber value={stats.charactersCount || 1840} />
-            </h3>
-            <span className="text-[10px] font-bold text-emerald-400 mt-2 flex items-center">
-              <ArrowUpRight className="w-3.5 h-3.5 mr-0.5" /> Average {Math.round(stats.charactersCount / (stats.totalCount || 1) || 45)} chars
-            </span>
-          </motion.div>
-
-          {/* Card 3: Most Used language */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            System Usage{' '}
+            <span className="text-gradient">Overview</span>
+          </motion.h2>
+          <motion.p
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
             transition={{ delay: 0.2 }}
-            className={`p-6 rounded-2xl border flex flex-col items-start ${
-              darkMode ? 'glass-card' : 'glass-card-light'
-            }`}
+            className={`mt-4 text-sm max-w-md mx-auto ${darkMode ? 'text-[#8b9cc0]' : 'text-gray-500'}`}
           >
-            <div className="p-3 rounded-xl bg-gradient-to-tr from-purple-400 to-pink-600 text-white shadow-md mb-4">
-              <Globe className="w-5 h-5" />
-            </div>
-            <span className="text-xs font-bold text-gray-500 uppercase tracking-wide">Top Target Language</span>
-            <h3 className={`text-xl font-black font-display mt-3 truncate w-full ${darkMode ? 'text-white' : 'text-gray-900'}`}>
-              {stats.mostUsedLang || 'Spanish (es)'}
-            </h3>
-            <span className="text-[10px] font-bold text-blue-400 mt-3 flex items-center">
-              🎯 Pin enabled pairs
-            </span>
-          </motion.div>
-
-          {/* Card 4: Today's character usage */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.3 }}
-            className={`p-6 rounded-2xl border flex flex-col items-start ${
-              darkMode ? 'glass-card' : 'glass-card-light'
-            }`}
-          >
-            <div className="p-3 rounded-xl bg-gradient-to-tr from-yellow-400 to-amber-600 text-white shadow-md mb-4">
-              <Sparkles className="w-5 h-5" />
-            </div>
-            <span className="text-xs font-bold text-gray-500 uppercase tracking-wide">Today's Requests</span>
-            <h3 className={`text-3xl font-black font-display mt-2 ${darkMode ? 'text-white' : 'text-gray-900'}`}>
-              <AnimatedNumber value={stats.todayCount || 8} />
-            </h3>
-            <span className="text-[10px] font-bold text-purple-400 mt-2 flex items-center">
-              ⚡ 100% API uptime
-            </span>
-          </motion.div>
-
-          {/* Card 5: Avg Translation time */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.4 }}
-            className={`p-6 rounded-2xl border flex flex-col items-start ${
-              darkMode ? 'glass-card' : 'glass-card-light'
-            }`}
-          >
-            <div className="p-3 rounded-xl bg-gradient-to-tr from-cyan-400 to-blue-600 text-white shadow-md mb-4">
-              <Clock className="w-5 h-5" />
-            </div>
-            <span className="text-xs font-bold text-gray-500 uppercase tracking-wide">Average AI Latency</span>
-            <h3 className={`text-3xl font-black font-display mt-2 ${darkMode ? 'text-white' : 'text-gray-900'}`}>
-              0.38<span className="text-base font-semibold">s</span>
-            </h3>
-            <span className="text-[10px] font-bold text-emerald-400 mt-2 flex items-center font-sans">
-              🟢 Hyper-fast response
-            </span>
-          </motion.div>
-
+            Real-time metrics from your translation sessions, language preferences, and API performance.
+          </motion.p>
         </div>
 
-        {/* Analytics Section: Weekly Usage & Recent translations side by side */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-          
-          {/* Weekly usage chart panel */}
+        {/* ── Stat Cards ── */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-10">
+          {cards.map((card, i) => {
+            const Icon = card.icon;
+            return (
+              <motion.div
+                key={i}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.08 }}
+                className={`relative overflow-hidden p-5 rounded-2xl border flex flex-col stat-card-accent ${
+                  darkMode ? 'glass-card' : 'glass-card-light'
+                }`}
+                style={{ '--accent-gradient': card.accentGrad }}
+              >
+                {/* Icon */}
+                <div
+                  className="w-9 h-9 rounded-xl flex items-center justify-center mb-4"
+                  style={{
+                    background: `linear-gradient(135deg, ${card.accent}22, ${card.accent}10)`,
+                    border: `1px solid ${card.accent}30`,
+                  }}
+                >
+                  <Icon className="w-4 h-4" style={{ color: card.accent }} />
+                </div>
+
+                {/* Label */}
+                <span className={`text-[10px] font-bold uppercase tracking-wider mb-1.5 ${darkMode ? 'text-[#4a5a7a]' : 'text-gray-400'}`}>
+                  {card.label}
+                </span>
+
+                {/* Value */}
+                <p className={`text-2xl font-black font-display ${darkMode ? 'text-white' : 'text-gray-900'}`}>
+                  {card.valueStr || <AnimatedNumber value={card.value} />}
+                </p>
+
+                {/* Meta */}
+                <div className="mt-2 flex items-center gap-1 text-[10px] font-semibold" style={{ color: card.metaColor }}>
+                  {card.value && <ArrowUpRight className="w-3 h-3" />}
+                  <span>{card.meta}</span>
+                </div>
+              </motion.div>
+            );
+          })}
+        </div>
+
+        {/* ── Chart + Recent ── */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+          {/* Weekly bar chart */}
           <motion.div
-            initial={{ opacity: 0, x: -30 }}
+            initial={{ opacity: 0, x: -24 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
-            className={`lg:col-span-7 p-8 rounded-3xl border flex flex-col justify-between ${
-              darkMode ? 'glass-panel' : 'glass-panel-light'
-            }`}
+            className={`lg:col-span-7 p-8 rounded-2xl border ${darkMode ? 'glass-panel' : 'glass-panel-light'}`}
           >
-            <div>
-              <h3 className={`text-xl font-bold font-display ${darkMode ? 'text-white' : 'text-gray-950'}`}>Weekly Network Requests</h3>
-              <p className="text-[10px] text-gray-500 uppercase tracking-wider font-bold mb-8">AI Translator API volume (requests per day)</p>
+            <div className="flex items-center justify-between mb-1">
+              <div>
+                <h3 className={`text-base font-bold font-display ${darkMode ? 'text-white' : 'text-gray-900'}`}>
+                  Weekly API Requests
+                </h3>
+                <p className={`text-[10px] font-semibold uppercase tracking-wider mt-0.5 ${darkMode ? 'text-[#4a5a7a]' : 'text-gray-400'}`}>
+                  Translation volume per day
+                </p>
+              </div>
+              <span className="section-label text-[10px] py-1 px-3">This Week</span>
             </div>
 
-            {/* Custom CSS Flex Bar Chart */}
-            <div className="flex items-end justify-between h-48 px-2 md:px-6 relative">
-              {/* Background horizontal lines */}
-              <div className="absolute inset-x-0 bottom-0 h-[1px] bg-white/10" />
-              <div className="absolute inset-x-0 bottom-[25%] h-[1px] bg-white/5" />
-              <div className="absolute inset-x-0 bottom-[50%] h-[1px] bg-white/5" />
-              <div className="absolute inset-x-0 bottom-[75%] h-[1px] bg-white/5" />
-              <div className="absolute inset-x-0 top-0 h-[1px] bg-white/5" />
+            {/* Chart */}
+            <div className="flex items-end justify-between h-44 mt-8 gap-2 relative">
+              {/* Grid lines */}
+              {[0, 25, 50, 75, 100].map(pct => (
+                <div
+                  key={pct}
+                  className="absolute inset-x-0 border-t border-dashed pointer-events-none"
+                  style={{
+                    bottom: `${pct}%`,
+                    borderColor: darkMode ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)'
+                  }}
+                />
+              ))}
 
-              {weekData.map((data, idx) => (
-                <div key={idx} className="flex flex-col items-center flex-1 group z-10">
-                  <div className="relative w-7 md:w-9 flex flex-col justify-end h-36">
+              {WEEK_DATA.map((d, i) => (
+                <div key={i} className="flex flex-col items-center flex-1 group z-10">
+                  <div className="relative flex flex-col justify-end w-full" style={{ height: '144px' }}>
                     <motion.div
                       initial={{ height: 0 }}
-                      whileInView={{ height: data.height }}
+                      whileInView={{ height: `${d.h}%` }}
                       viewport={{ once: true }}
-                      transition={{ duration: 0.8, ease: 'easeOut', delay: idx * 0.05 }}
-                      className="w-full rounded-t-lg bg-gradient-to-t from-emerald-500/80 to-blue-500 relative group-hover:shadow-[0_0_15px_rgba(16,185,129,0.3)] transition-all cursor-pointer"
+                      transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1], delay: i * 0.06 }}
+                      className="w-full chart-bar"
                     >
-                      {/* Tooltip on Hover */}
-                      <span className="absolute -top-8 left-1/2 -translate-x-1/2 bg-gray-900 border border-gray-800 text-[10px] font-bold text-white px-2 py-0.5 rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap">
-                        {data.requests} req
+                      {/* Tooltip */}
+                      <span className={`absolute -top-7 left-1/2 -translate-x-1/2 text-[10px] font-bold px-2 py-0.5 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none ${
+                        darkMode ? 'bg-[#0b1225] border border-white/10 text-white' : 'bg-white border border-black/10 text-gray-900'
+                      }`}>
+                        {d.req} req
                       </span>
                     </motion.div>
                   </div>
-                  <span className="text-[10px] text-gray-500 font-bold uppercase tracking-wider mt-3">{data.day}</span>
+                  <span className={`text-[9px] font-bold uppercase tracking-wider mt-2 ${darkMode ? 'text-[#4a5a7a]' : 'text-gray-400'}`}>
+                    {d.day}
+                  </span>
                 </div>
               ))}
             </div>
           </motion.div>
 
-          {/* Recent Translations panel */}
+          {/* Recent translations */}
           <motion.div
-            initial={{ opacity: 0, x: 30 }}
+            initial={{ opacity: 0, x: 24 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
-            className={`lg:col-span-5 p-8 rounded-3xl border flex flex-col justify-between ${
-              darkMode ? 'glass-panel' : 'glass-panel-light'
-            }`}
+            className={`lg:col-span-5 p-7 rounded-2xl border flex flex-col ${darkMode ? 'glass-panel' : 'glass-panel-light'}`}
           >
-            <div>
-              <h3 className={`text-xl font-bold font-display ${darkMode ? 'text-white' : 'text-gray-950'}`}>Recent Transactions</h3>
-              <p className="text-[10px] text-gray-500 uppercase tracking-wider font-bold mb-6">Last 5 logs in this sandbox session</p>
+            <div className="flex items-center justify-between mb-6">
+              <div>
+                <h3 className={`text-base font-bold font-display ${darkMode ? 'text-white' : 'text-gray-900'}`}>
+                  Recent Translations
+                </h3>
+                <p className={`text-[10px] font-semibold uppercase tracking-wider mt-0.5 ${darkMode ? 'text-[#4a5a7a]' : 'text-gray-400'}`}>
+                  Last 5 in this session
+                </p>
+              </div>
             </div>
 
-            {/* List */}
-            <div className="flex-1 space-y-4 max-h-64 overflow-y-auto pr-1">
+            <div className="flex-1 space-y-2.5 overflow-y-auto max-h-64 pr-1">
               {history.length === 0 ? (
-                <div className="text-center py-12 text-gray-500 flex flex-col items-center justify-center h-full">
-                  <span className="text-2xl mb-1">📝</span>
-                  <p className="text-xs font-bold">No translations indexed</p>
+                <div className="flex flex-col items-center justify-center h-full py-10 text-center">
+                  <div className={`w-10 h-10 rounded-xl border flex items-center justify-center mb-3 ${
+                    darkMode ? 'border-white/[0.07] bg-white/[0.03]' : 'border-black/[0.07] bg-black/[0.03]'
+                  }`}>
+                    <BarChart3 className="w-4.5 h-4.5 text-[#4a5a7a]" />
+                  </div>
+                  <p className={`text-xs font-semibold ${darkMode ? 'text-[#8b9cc0]' : 'text-gray-500'}`}>No translations yet</p>
+                  <p className="text-[10px] text-[#4a5a7a] mt-1">Use the Translator to populate this panel</p>
                 </div>
               ) : (
-                history.slice(0, 5).map((item) => (
-                  <div key={item.id} className={`p-3.5 rounded-xl border flex flex-col space-y-1 text-left ${
-                    darkMode ? 'bg-navy-light/20 border-white/5' : 'bg-gray-50 border-black/10'
-                  }`}>
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-bold text-emerald-400">{item.sourceLang} ➡️ {item.targetLang}</span>
-                      <span className="text-[9px] text-gray-500 uppercase tracking-wider">{item.timestamp}</span>
+                history.slice(0, 5).map((item, i) => (
+                  <div
+                    key={item.id}
+                    className={`p-3.5 rounded-xl border transition-all ${
+                      darkMode
+                        ? 'bg-white/[0.025] border-white/[0.05] hover:border-[#00d68f]/25'
+                        : 'bg-gray-50 border-black/[0.06] hover:border-emerald-400/30'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between mb-1.5">
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-[10px] font-bold text-[#00d68f] font-mono bg-[#00d68f]/10 px-1.5 py-0.5 rounded">
+                          {item.sourceLang}
+                        </span>
+                        <span className="text-[#4a5a7a] text-[10px]">→</span>
+                        <span className="text-[10px] font-bold text-[#3b82f6] font-mono bg-[#3b82f6]/10 px-1.5 py-0.5 rounded">
+                          {item.targetLang}
+                        </span>
+                      </div>
+                      <span className={`text-[9px] font-mono ${darkMode ? 'text-[#4a5a7a]' : 'text-gray-400'}`}>
+                        {item.timestamp}
+                      </span>
                     </div>
-                    <p className={`text-xs font-sans line-clamp-1 truncate ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>{item.sourceText}</p>
-                    <p className={`text-xs font-sans font-bold line-clamp-1 truncate ${darkMode ? 'text-white' : 'text-gray-900'}`}>{item.translatedText}</p>
+                    <p className={`text-[11px] truncate ${darkMode ? 'text-[#8b9cc0]' : 'text-gray-500'}`}>
+                      {item.sourceText}
+                    </p>
+                    <p className={`text-[11px] font-semibold truncate mt-0.5 ${darkMode ? 'text-white' : 'text-gray-900'}`}>
+                      {item.translatedText}
+                    </p>
                   </div>
                 ))
               )}
             </div>
           </motion.div>
-
         </div>
-
       </div>
     </section>
   );

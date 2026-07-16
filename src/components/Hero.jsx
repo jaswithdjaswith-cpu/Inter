@@ -1,200 +1,197 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Sparkles, ArrowRight, BookOpen, Globe } from 'lucide-react';
+import { ArrowRight, Sparkles, ShieldCheck, Zap, Globe } from 'lucide-react';
+
+const FLOAT_LANGS = [
+  { name: 'English',  flag: '🇺🇸', color: '#3b82f6', x: -150, y: -75  },
+  { name: 'Kannada',  flag: '🇮🇳', color: '#f59e0b', x:  150, y: -85  },
+  { name: 'Hindi',    flag: '🇮🇳', color: '#ef4444', x: -155, y:  75  },
+  { name: 'Japanese', flag: '🇯🇵', color: '#ec4899', x:  145, y:  72  },
+  { name: 'Spanish',  flag: '🇪🇸', color: '#f97316', x:    0, y: -165 },
+  { name: 'French',   flag: '🇫🇷', color: '#06b6d4', x:  -95, y: -180 },
+  { name: 'German',   flag: '🇩🇪', color: '#eab308', x:   95, y: -180 },
+  { name: 'Chinese',  flag: '🇨🇳', color: '#dc2626', x:    0, y:  168 },
+  { name: 'Arabic',   flag: '🇸🇦', color: '#10b981', x: -125, y:    2 },
+];
+
+const STATS = [
+  { value: '100+',   label: 'Languages' },
+  { value: '<0.4s',  label: 'Avg Latency' },
+  { value: 'Free',   label: 'Always' },
+];
 
 export default function Hero({ onStartTranslating, onExploreFeatures, darkMode }) {
-  // Languages for floating bubbles around the globe
-  const languages = [
-    { name: 'English', color: 'from-blue-400 to-indigo-500', delay: 0, x: -140, y: -80, scale: 1 },
-    { name: 'Kannada', color: 'from-amber-400 to-red-500', delay: 1, x: 130, y: -90, scale: 0.95 },
-    { name: 'Hindi', color: 'from-orange-400 to-amber-500', delay: 2, x: -150, y: 80, scale: 1.05 },
-    { name: 'Japanese', color: 'from-red-400 to-rose-600', delay: 3, x: 140, y: 70, scale: 0.9 },
-    { name: 'Spanish', color: 'from-yellow-400 to-orange-500', delay: 4, x: 0, y: -160, scale: 1.1 },
-    { name: 'French', color: 'from-cyan-400 to-blue-600', delay: 0.5, x: -90, y: -180, scale: 0.85 },
-    { name: 'German', color: 'from-amber-500 to-yellow-600', delay: 1.5, x: 90, y: -180, scale: 0.9 },
-    { name: 'Chinese', color: 'from-red-500 to-rose-700', delay: 2.5, x: 0, y: 160, scale: 1.1 },
-    { name: 'Arabic', color: 'from-emerald-400 to-teal-600', delay: 3.5, x: -120, y: 0, scale: 0.95 }
-  ];
-
   return (
-    <section className="relative min-h-[90vh] flex items-center justify-center pt-24 pb-12 overflow-hidden px-4 md:px-8">
-      {/* Background Neon Blobs */}
-      <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-[20%] right-[10%] w-[350px] h-[350px] bg-emerald-500/10 blur-[130px] rounded-full animate-bg-glow" />
-        <div className="absolute bottom-[20%] left-[5%] w-[400px] h-[400px] bg-purple-600/10 blur-[140px] rounded-full animate-bg-glow" style={{ animationDelay: '-4s' }} />
-        <div className="absolute top-[40%] left-[40%] w-[300px] h-[300px] bg-blue-500/5 blur-[120px] rounded-full animate-bg-glow" style={{ animationDelay: '-8s' }} />
+    <section className="relative min-h-[92vh] flex items-center justify-center pt-28 pb-16 px-4 md:px-8 overflow-hidden">
+      
+      {/* Ambient glow blobs */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden">
+        <div className="absolute top-[15%] right-[8%] w-[500px] h-[500px] rounded-full bg-emerald-500/[0.07] blur-[150px] animate-bg-glow" />
+        <div className="absolute bottom-[10%] left-[5%] w-[450px] h-[450px] rounded-full bg-violet-600/[0.07] blur-[150px] animate-bg-glow" style={{ animationDelay: '-5s' }} />
+        <div className="absolute top-[50%] left-[40%] w-[300px] h-[300px] rounded-full bg-blue-500/[0.05] blur-[120px] animate-bg-glow" style={{ animationDelay: '-10s' }} />
       </div>
 
-      {/* Floating Particles in Hero section */}
-      <div className="absolute inset-0 pointer-events-none opacity-20">
-        {[...Array(20)].map((_, i) => (
-          <motion.div
-            key={i}
-            className={`absolute rounded-full ${i % 2 === 0 ? 'bg-emerald-400' : 'bg-blue-400'}`}
-            style={{
-              width: `${Math.random() * 4 + 2}px`,
-              height: `${Math.random() * 4 + 2}px`,
-              top: `${Math.random() * 100}%`,
-              left: `${Math.random() * 100}%`,
-            }}
-            animate={{
-              y: [0, -40, 0],
-              opacity: [0.1, 0.7, 0.1],
-              scale: [1, 1.4, 1],
-            }}
-            transition={{
-              duration: 4 + Math.random() * 5,
-              repeat: Infinity,
-              ease: 'easeInOut',
-            }}
-          />
-        ))}
-      </div>
+      {/* Faint grid overlay */}
+      <div
+        className="absolute inset-0 pointer-events-none opacity-[0.025]"
+        style={{
+          backgroundImage: `
+            linear-gradient(rgba(255,255,255,0.5) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255,255,255,0.5) 1px, transparent 1px)
+          `,
+          backgroundSize: '60px 60px',
+        }}
+      />
 
-      <div className="max-w-7xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center relative z-10">
-        {/* Left Side Content */}
+      <div className="max-w-7xl w-full mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 items-center relative z-10">
+
+        {/* ── Left: Copy ── */}
         <motion.div
-          initial={{ opacity: 0, x: -50 }}
+          initial={{ opacity: 0, x: -40 }}
           animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.8, ease: "easeOut" }}
-          className="lg:col-span-6 flex flex-col items-start text-left"
+          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+          className="flex flex-col items-start"
         >
           {/* Badge */}
           <motion.div
-            initial={{ scale: 0.9, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ delay: 0.2 }}
-            className={`inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full border mb-6 ${
-              darkMode 
-                ? 'bg-emerald-500/5 border-emerald-500/20 text-emerald-400' 
-                : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700'
-            }`}
+            initial={{ opacity: 0, scale: 0.85 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: 0.1, duration: 0.5 }}
+            className="section-label mb-7"
           >
-            <Sparkles className="w-4 h-4 animate-spin-slow" />
-            <span className="text-xs font-bold uppercase tracking-wider">Next-Gen AI Translation</span>
+            <Sparkles className="w-3 h-3" />
+            <span>Neural AI Translation Engine</span>
           </motion.div>
 
-          {/* Heading */}
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight mb-6 font-display leading-[1.1]">
-            <span className={darkMode ? 'text-white' : 'text-gray-900'}>🌍 AI Translator </span>
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-blue-500 to-purple-500 drop-shadow-[0_0_15px_rgba(16,185,129,0.15)]">
-              Pro
-            </span>
+          {/* H1 */}
+          <h1 className={`text-5xl sm:text-6xl lg:text-7xl font-black tracking-tighter font-display leading-[1.0] mb-6 ${darkMode ? 'text-white' : 'text-gray-900'}`}>
+            Break Every<br />
+            <span className="shimmer-text">Language</span><br />
+            Barrier.
           </h1>
 
           {/* Subtitle */}
-          <p className={`text-base sm:text-lg mb-8 max-w-lg leading-relaxed ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>
-            Translate instantly between more than 100 languages using state-of-the-art Artificial Intelligence. Experience lightning-fast, ultra-accurate translation with voice inputs, OCR document parsing, and speech synthesizers.
+          <p className={`text-lg leading-relaxed mb-8 max-w-[480px] ${darkMode ? 'text-[#8b9cc0]' : 'text-gray-500'}`}>
+            Translate instantly across <strong className={darkMode ? 'text-white font-semibold' : 'text-gray-800 font-semibold'}>100+ languages</strong> with voice input, OCR image scanning, file translation, and neural speech synthesis — all in one premium dashboard.
           </p>
 
-          {/* Buttons */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center space-y-4 sm:space-y-0 sm:space-x-4 w-full sm:w-auto">
-            {/* Start Translating */}
-            <motion.button
-              whileHover={{ scale: 1.03, boxShadow: '0 0 25px rgba(16, 185, 129, 0.4)' }}
-              whileTap={{ scale: 0.98 }}
-              onClick={onStartTranslating}
-              className="flex items-center justify-center space-x-2 px-8 py-4 rounded-2xl bg-gradient-to-r from-emerald-500 via-emerald-600 to-blue-600 text-white font-bold tracking-wide shadow-lg shadow-emerald-500/20 transition-all cursor-pointer"
-            >
-              <span>✨ Start Translating</span>
-              <ArrowRight className="w-4.5 h-4.5 group-hover:translate-x-1 transition-transform" />
-            </motion.button>
+          {/* Trust indicators */}
+          <div className="flex flex-wrap items-center gap-4 mb-9">
+            {[
+              { icon: ShieldCheck, text: 'Private & Secure' },
+              { icon: Zap,         text: 'Real-Time AI' },
+              { icon: Globe,       text: '100+ Languages' },
+            ].map(({ icon: Icon, text }) => (
+              <div key={text} className={`flex items-center gap-1.5 text-xs font-semibold ${darkMode ? 'text-[#8b9cc0]' : 'text-gray-500'}`}>
+                <Icon className="w-3.5 h-3.5 text-[#00d68f]" />
+                <span>{text}</span>
+              </div>
+            ))}
+          </div>
 
-            {/* Explore Features */}
+          {/* CTAs */}
+          <div className="flex flex-wrap items-center gap-4">
             <motion.button
               whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.98 }}
-              onClick={onExploreFeatures}
-              className={`flex items-center justify-center space-x-2 px-8 py-4 rounded-2xl border transition-all cursor-pointer font-bold ${
-                darkMode 
-                  ? 'bg-navy-light/30 border-white/10 hover:border-emerald-500/30 text-white hover:bg-navy-light/60' 
-                  : 'bg-white/80 border-black/10 hover:border-emerald-500/50 text-gray-800 hover:bg-white'
-              }`}
+              whileTap={{ scale: 0.97 }}
+              onClick={onStartTranslating}
+              className="btn-primary group"
             >
-              <BookOpen className="w-4.5 h-4.5 text-emerald-400" />
-              <span>Explore Features</span>
+              <Sparkles className="w-4 h-4" />
+              <span>Start Translating</span>
+              <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
             </motion.button>
+
+            <motion.button
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.97 }}
+              onClick={onExploreFeatures}
+              className={`btn-secondary ${!darkMode ? '!bg-white !border-black/10 !text-gray-700 hover:!border-emerald-400/50 hover:!text-emerald-700' : ''}`}
+            >
+              Explore Features
+            </motion.button>
+          </div>
+
+          {/* Stats strip */}
+          <div className={`mt-12 flex items-center divide-x ${darkMode ? 'divide-white/[0.08]' : 'divide-black/[0.08]'}`}>
+            {STATS.map(({ value, label }) => (
+              <div key={label} className="px-5 first:pl-0 last:pr-0 text-center sm:text-left">
+                <p className={`text-2xl font-black font-display ${darkMode ? 'text-white' : 'text-gray-900'}`}>{value}</p>
+                <p className={`text-[11px] font-semibold uppercase tracking-wider ${darkMode ? 'text-[#4a5a7a]' : 'text-gray-400'}`}>{label}</p>
+              </div>
+            ))}
           </div>
         </motion.div>
 
-        {/* Right Side 3D Globe and Floating Bubbles */}
+        {/* ── Right: Globe Orb ── */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.8 }}
+          initial={{ opacity: 0, scale: 0.85 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 1, ease: "easeOut" }}
-          className="lg:col-span-6 flex items-center justify-center min-h-[400px] md:min-h-[500px] relative mt-8 lg:mt-0"
+          transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
+          className="relative flex items-center justify-center min-h-[420px] lg:min-h-[520px] mt-8 lg:mt-0"
         >
-          {/* Parallax Orbital Area */}
-          <div className="relative w-[320px] h-[320px] md:w-[400px] md:h-[400px] flex items-center justify-center">
-            
-            {/* Globe Shell */}
-            <div className={`absolute w-64 h-64 md:w-80 md:h-80 rounded-full border flex items-center justify-center opacity-70 animate-spin-slow ${
-              darkMode ? 'border-emerald-500/10 bg-emerald-500/5' : 'border-emerald-500/20 bg-emerald-500/10'
+          {/* Outer ambient glow */}
+          <div className="absolute w-[360px] h-[360px] rounded-full bg-gradient-to-tr from-emerald-500/10 via-blue-500/8 to-violet-500/10 blur-[50px]" />
+
+          {/* Orbit rings */}
+          <div className="relative w-[320px] h-[320px] md:w-[380px] md:h-[380px] flex items-center justify-center">
+
+            {/* Outer orbit ring — slow spin */}
+            <div className={`absolute w-full h-full rounded-full border border-dashed animate-spin-slow ${darkMode ? 'border-white/[0.06]' : 'border-black/[0.05]'}`} />
+
+            {/* Middle orbit ring — reverse spin */}
+            <div className={`absolute w-[80%] h-[80%] rounded-full border animate-spin-reverse ${darkMode ? 'border-[#00d68f]/10' : 'border-emerald-400/20'}`} />
+
+            {/* Inner ring */}
+            <div className={`absolute w-[62%] h-[62%] rounded-full border border-dashed ${darkMode ? 'border-blue-500/15' : 'border-blue-400/20'}`} />
+
+            {/* Globe center */}
+            <div className={`relative w-[140px] h-[140px] md:w-[165px] md:h-[165px] rounded-full flex items-center justify-center border shadow-2xl ${
+              darkMode
+                ? 'bg-[#070c1a] border-white/[0.08] shadow-[0_0_60px_rgba(0,214,143,0.15),inset_0_0_30px_rgba(0,214,143,0.05)]'
+                : 'bg-white border-black/[0.07] shadow-[0_0_60px_rgba(0,214,143,0.12)]'
             }`}>
-              {/* Internal glowing rings */}
-              <div className="absolute w-[90%] h-[90%] rounded-full border border-dashed border-blue-500/20" />
-              <div className="absolute w-[80%] h-[80%] rounded-full border border-dotted border-purple-500/35" />
-              
-              {/* Grid drawing */}
-              <svg viewBox="0 0 100 100" className="w-full h-full text-emerald-400/30">
-                <circle cx="50" cy="50" r="45" fill="none" stroke="currentColor" strokeWidth="0.5" />
-                <ellipse cx="50" cy="50" rx="45" ry="12" fill="none" stroke="currentColor" strokeWidth="0.5" />
-                <ellipse cx="50" cy="50" rx="45" ry="24" fill="none" stroke="currentColor" strokeWidth="0.5" />
-                <ellipse cx="50" cy="50" rx="12" ry="45" fill="none" stroke="currentColor" strokeWidth="0.5" />
-                <ellipse cx="50" cy="50" rx="24" ry="45" fill="none" stroke="currentColor" strokeWidth="0.5" />
-                <line x1="5" y1="50" x2="95" y2="50" stroke="currentColor" strokeWidth="0.5" />
-                <line x1="50" y1="5" x2="50" y2="95" stroke="currentColor" strokeWidth="0.5" />
+              {/* Grid SVG */}
+              <svg viewBox="0 0 100 100" className="absolute inset-0 w-full h-full text-emerald-400/20 rounded-full overflow-hidden">
+                <circle cx="50" cy="50" r="48" fill="none" stroke="currentColor" strokeWidth="0.4" />
+                <ellipse cx="50" cy="50" rx="48" ry="14" fill="none" stroke="currentColor" strokeWidth="0.4" />
+                <ellipse cx="50" cy="50" rx="48" ry="28" fill="none" stroke="currentColor" strokeWidth="0.4" />
+                <ellipse cx="50" cy="50" rx="14" ry="48" fill="none" stroke="currentColor" strokeWidth="0.4" />
+                <ellipse cx="50" cy="50" rx="28" ry="48" fill="none" stroke="currentColor" strokeWidth="0.4" />
+                <line x1="2" y1="50" x2="98" y2="50" stroke="currentColor" strokeWidth="0.4" />
+                <line x1="50" y1="2" x2="50" y2="98" stroke="currentColor" strokeWidth="0.4" />
               </svg>
+              <Globe className="w-14 h-14 md:w-16 md:h-16 text-[#00d68f] relative z-10 animate-pulse-slow" />
             </div>
 
-            {/* Glowing Globe Center core */}
-            <div className="absolute w-40 h-40 md:w-52 md:h-52 rounded-full bg-gradient-to-tr from-emerald-500/15 via-blue-500/10 to-purple-500/20 blur-[20px]" />
-            <div className={`absolute w-36 h-36 md:w-48 md:h-48 rounded-full border flex items-center justify-center shadow-[inset_0_0_30px_rgba(16,185,129,0.2)] ${
-              darkMode ? 'border-emerald-500/20 bg-[#070b16]' : 'border-emerald-500/30 bg-white/70'
-            }`}>
-              <Globe className="w-16 h-16 md:w-20 md:h-20 text-emerald-400 animate-pulse" />
-            </div>
-
-            {/* Floating Language Bubbles */}
-            {languages.map((lang, idx) => (
+            {/* Floating language bubbles */}
+            {FLOAT_LANGS.map((lang, i) => (
               <motion.div
-                key={idx}
-                className={`absolute px-3 py-1.5 md:px-4 md:py-2 rounded-2xl shadow-lg border text-xs font-bold text-white bg-gradient-to-r ${lang.color} flex items-center space-x-1.5`}
-                style={{
-                  zIndex: 20 + idx,
-                }}
-                initial={{ 
-                  x: lang.x * 0.7, 
-                  y: lang.y * 0.7,
-                  opacity: 0,
-                  scale: 0.8
-                }}
+                key={i}
+                initial={{ opacity: 0, x: lang.x * 0.6, y: lang.y * 0.6, scale: 0.7 }}
                 animate={{
-                  x: [
-                    lang.x,
-                    lang.x + Math.sin(idx + 1) * 20,
-                    lang.x - Math.cos(idx + 1) * 15,
-                    lang.x
-                  ],
-                  y: [
-                    lang.y,
-                    lang.y - Math.cos(idx + 1) * 20,
-                    lang.y + Math.sin(idx + 1) * 15,
-                    lang.y
-                  ],
                   opacity: 1,
-                  scale: lang.scale
+                  scale: 1,
+                  x: [lang.x, lang.x + Math.sin(i) * 14, lang.x - Math.cos(i) * 10, lang.x],
+                  y: [lang.y, lang.y - Math.cos(i) * 14, lang.y + Math.sin(i) * 10, lang.y],
                 }}
                 transition={{
-                  duration: 8 + (idx % 3) * 2,
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                  delay: lang.delay
+                  opacity: { duration: 0.6, delay: i * 0.12 },
+                  scale:   { duration: 0.6, delay: i * 0.12 },
+                  x: { duration: 8 + (i % 3) * 2, repeat: Infinity, ease: 'easeInOut', delay: i * 0.4 },
+                  y: { duration: 8 + (i % 3) * 2, repeat: Infinity, ease: 'easeInOut', delay: i * 0.4 },
                 }}
-                whileHover={{ scale: 1.15, zIndex: 100 }}
+                whileHover={{ scale: 1.15, zIndex: 50 }}
+                className="absolute flex items-center gap-1.5 px-3 py-1.5 rounded-2xl border text-xs font-bold text-white cursor-default"
+                style={{
+                  background: `linear-gradient(135deg, ${lang.color}22, ${lang.color}44)`,
+                  borderColor: `${lang.color}44`,
+                  backdropFilter: 'blur(8px)',
+                  WebkitBackdropFilter: 'blur(8px)',
+                }}
               >
-                <span className="text-[14px]">🌍</span>
-                <span className="font-sans tracking-wide">{lang.name}</span>
+                <span className="text-sm">{lang.flag}</span>
+                <span style={{ color: lang.color }} className="text-[11px] font-bold">{lang.name}</span>
               </motion.div>
             ))}
           </div>

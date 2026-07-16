@@ -470,82 +470,101 @@ export default function Translator({ darkMode, onTranslationComplete, favorites,
   };
 
   return (
-    <section id="translator-workspace" className="py-12 px-4 md:px-8 relative min-h-screen flex items-center justify-center">
+    <section id="translator-workspace" className="py-16 px-4 md:px-8 relative min-h-screen flex items-center justify-center">
       {/* Background Aurora */}
-      <div className="absolute top-[20%] right-[30%] w-[350px] h-[350px] bg-purple-600/5 blur-[120px] rounded-full pointer-events-none" />
+      <div className="absolute top-[20%] right-[30%] w-[400px] h-[400px] bg-violet-600/[0.05] blur-[130px] rounded-full pointer-events-none" />
+      <div className="absolute bottom-[20%] left-[10%] w-[350px] h-[350px] bg-emerald-500/[0.04] blur-[120px] rounded-full pointer-events-none" />
 
-      {/* Toast Alert overlay */}
+      {/* Toast */}
       <AnimatePresence>
         {toast && (
           <motion.div
-            initial={{ opacity: 0, y: 30, scale: 0.9 }}
+            initial={{ opacity: 0, y: 24, scale: 0.93 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.9 }}
-            className={`fixed bottom-8 left-1/2 -translate-x-1/2 z-50 flex items-center space-x-2 px-5 py-3.5 rounded-2xl shadow-xl border backdrop-blur-md ${
+            exit={{ opacity: 0, y: 16, scale: 0.93 }}
+            className={`fixed bottom-8 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2.5 px-5 py-3 rounded-2xl shadow-2xl border backdrop-blur-xl ${
               toast.type === 'error'
-                ? 'bg-rose-950/80 border-rose-500/40 text-rose-200'
-                : 'bg-emerald-950/80 border-emerald-500/40 text-emerald-200'
+                ? 'bg-rose-950/90 border-rose-500/30 text-rose-200'
+                : 'bg-[#070c1a]/95 border-[#00d68f]/30 text-[#00d68f]'
             }`}
           >
-            {toast.type === 'error' ? <AlertCircle className="w-5 h-5" /> : <CheckCircle2 className="w-5 h-5" />}
-            <span className="text-sm font-semibold tracking-wide font-sans">{toast.message}</span>
+            {toast.type === 'error' ? <AlertCircle className="w-4 h-4 shrink-0" /> : <CheckCircle2 className="w-4 h-4 shrink-0" />}
+            <span className="text-sm font-semibold">{toast.message}</span>
           </motion.div>
         )}
       </AnimatePresence>
 
       <div className="max-w-6xl w-full mx-auto relative z-10">
         
-        {/* Workspace Title */}
-        <div className="text-center mb-10">
-          <h2 className={`text-3xl md:text-5xl font-black tracking-tight font-display mb-3 ${darkMode ? 'text-white' : 'text-gray-950'}`}>
-            Workspace <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-blue-500">Translator</span>
+        {/* Section Header */}
+        <div className="text-center mb-12">
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="flex justify-center mb-5"
+          >
+            <span className="section-label"><Sparkles className="w-3 h-3" /> Translation Workspace</span>
+          </motion.div>
+          <h2 className={`text-4xl md:text-5xl font-black tracking-tight font-display mb-3 ${darkMode ? 'text-white' : 'text-gray-900'}`}>
+            Translate <span className="text-gradient">Anything</span>
           </h2>
-          <p className={`text-sm ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
-            Translate text, documents, and scanned images locally inside our premium dashboard.
+          <p className={`text-sm max-w-md mx-auto ${darkMode ? 'text-[#8b9cc0]' : 'text-gray-500'}`}>
+            Text, documents, and scanned images — all in one premium AI-powered workspace.
           </p>
         </div>
 
-        {/* Keyboard Shortcut Banner (Desktop Only) */}
-        <div className="hidden md:flex items-center justify-center space-x-6 mb-6 text-[11px] text-gray-400">
-          <span>⌨️ <kbd className="px-1.5 py-0.5 rounded bg-gray-800 border border-gray-700 text-gray-300">Ctrl+Enter</kbd> Translate</span>
-          <span>⚡ <kbd className="px-1.5 py-0.5 rounded bg-gray-800 border border-gray-700 text-gray-300">Ctrl+Shift+S</kbd> Swap</span>
-          <span>📋 <kbd className="px-1.5 py-0.5 rounded bg-gray-800 border border-gray-700 text-gray-300">Ctrl+Alt+C</kbd> Copy</span>
-          <span>🎤 <kbd className="px-1.5 py-0.5 rounded bg-gray-800 border border-gray-700 text-gray-300">Ctrl+Alt+V</kbd> Voice Type</span>
-        </div>
-
-        {/* Workspace Subtabs */}
-        <div className="flex items-center justify-center space-x-2 mb-8">
+        {/* Keyboard shortcuts */}
+        <div className="hidden md:flex items-center justify-center gap-5 mb-8 flex-wrap">
           {[
-            { id: 'text', label: 'Text Translation', icon: Sparkles },
-            { id: 'file', label: 'File Upload', icon: FileText },
-            { id: 'image', label: 'Image Scan', icon: ImageIcon }
-          ].map((tab) => {
-            const Icon = tab.icon;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveSubTab(tab.id)}
-                className={`flex items-center space-x-2 px-5 py-2.5 rounded-xl font-bold text-xs tracking-wider uppercase border transition-all ${
-                  activeSubTab === tab.id
-                    ? 'bg-gradient-to-r from-emerald-500/10 to-blue-500/10 border-emerald-500 text-emerald-400 font-extrabold'
-                    : darkMode
-                      ? 'bg-navy-light/20 border-white/5 text-gray-400 hover:text-white hover:border-white/10'
-                      : 'bg-white border-black/10 text-gray-600 hover:text-gray-900 hover:border-black/20'
-                }`}
-              >
-                <Icon className="w-4 h-4" />
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
+            ['Ctrl+Enter', 'Translate'],
+            ['Ctrl+Shift+S', 'Swap Langs'],
+            ['Ctrl+Alt+C', 'Copy'],
+            ['Ctrl+Alt+V', 'Voice'],
+          ].map(([key, label]) => (
+            <span key={key} className={`flex items-center gap-1.5 text-[11px] font-medium ${darkMode ? 'text-[#4a5a7a]' : 'text-gray-400'}`}>
+              <kbd>{key}</kbd>
+              <span>{label}</span>
+            </span>
+          ))}
         </div>
 
-        {/* Dynamic Pinned Favorites Bar */}
+        {/* Subtabs */}
+        <div className="flex items-center justify-center gap-2 mb-8">
+          {[
+            { id: 'text',  label: 'Text',     icon: Sparkles  },
+            { id: 'file',  label: 'Document',  icon: FileText   },
+            { id: 'image', label: 'Image OCR', icon: ImageIcon  },
+          ].map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              onClick={() => setActiveSubTab(id)}
+              className={`relative flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider border transition-all ${
+                activeSubTab === id
+                  ? 'bg-[#00d68f]/10 border-[#00d68f]/40 text-[#00d68f]'
+                  : darkMode
+                    ? 'border-white/[0.07] bg-white/[0.03] text-[#4a5a7a] hover:text-[#8b9cc0] hover:border-white/10'
+                    : 'border-black/[0.07] bg-white text-gray-400 hover:text-gray-700 hover:border-black/15'
+              }`}
+            >
+              {activeSubTab === id && (
+                <motion.div
+                  layoutId="translatorTabBg"
+                  className="absolute inset-0 rounded-xl bg-[#00d68f]/[0.07]"
+                  transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+                />
+              )}
+              <Icon className="w-3.5 h-3.5 relative z-10" />
+              <span className="relative z-10">{label}</span>
+            </button>
+          ))}
+        </div>
+
+        {/* Pinned Favorites Bar */}
         {favorites.length > 0 && (
-          <div className="flex flex-wrap items-center space-x-2 mb-6 px-4">
-            <span className="text-[10px] uppercase font-bold tracking-widest text-emerald-400 mr-2 flex items-center">
-              <Star className="w-3.5 h-3.5 text-emerald-400 fill-emerald-400 mr-1" />
-              Pinned Pairs:
+          <div className="flex flex-wrap items-center gap-2 mb-6 px-1">
+            <span className={`flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest ${darkMode ? 'text-[#4a5a7a]' : 'text-gray-400'}`}>
+              <Star className="w-3 h-3 text-amber-400 fill-amber-400" />
+              Quick Switch:
             </span>
             {favorites.map((code) => {
               const lang = LANGUAGES.find(l => l.code === code);
@@ -553,32 +572,25 @@ export default function Translator({ darkMode, onTranslationComplete, favorites,
               return (
                 <button
                   key={code}
-                  onClick={() => {
-                    if (sourceLang === code) {
-                      // Swap to target if source matches
-                      setTargetLang(code);
-                    } else {
-                      setTargetLang(code);
-                    }
-                    showToast(`Switched Target to ${lang.name}`);
-                  }}
-                  className={`px-3 py-1.5 rounded-lg border text-xs font-bold transition-all ${
+                  onClick={() => { setTargetLang(code); showToast(`Switched to ${lang.name}`); }}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-[11px] font-bold transition-all ${
                     targetLang === code
-                      ? 'bg-emerald-500/20 border-emerald-400 text-emerald-400'
+                      ? 'bg-[#00d68f]/15 border-[#00d68f]/40 text-[#00d68f]'
                       : darkMode
-                        ? 'bg-navy-light/40 border-white/5 text-gray-300 hover:bg-navy-light'
-                        : 'bg-white border-black/10 text-gray-700 hover:bg-gray-50'
+                        ? 'border-white/[0.07] bg-white/[0.03] text-[#8b9cc0] hover:border-white/15'
+                        : 'border-black/[0.07] bg-white text-gray-600 hover:border-black/15'
                   }`}
                 >
-                  {lang.flag} {lang.name}
+                  <span>{lang.flag}</span>
+                  <span>{lang.name}</span>
                 </button>
               );
             })}
           </div>
         )}
 
-        {/* Glass Container */}
-        <div className={`w-full rounded-[24px] overflow-hidden ${darkMode ? 'glass-panel' : 'glass-panel-light'} p-6 md:p-8 neon-border shadow-2xl relative`}>
+        {/* Main Glass Container */}
+        <div className={`w-full rounded-2xl ${darkMode ? 'glass-panel' : 'glass-panel-light'} p-6 md:p-8 neon-border shadow-2xl relative`}>
           
           <AnimatePresence mode="wait">
             {activeSubTab === 'text' && (
@@ -587,292 +599,207 @@ export default function Translator({ darkMode, onTranslationComplete, favorites,
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
-                className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch relative"
+                className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch"
               >
-                {/* Left Source Panel */}
-                <div className="lg:col-span-5 flex flex-col items-stretch space-y-4">
-                  {/* Select Header */}
+                {/* ── Left: Source Panel ── */}
+                <div className="lg:col-span-5 flex flex-col gap-3">
                   <div className="flex items-center justify-between">
-                    <label className={`text-xs uppercase font-extrabold tracking-widest ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
-                      Source Language {detectedLangName}
+                    <label className={`text-[10px] font-bold uppercase tracking-[0.12em] ${darkMode ? 'text-[#4a5a7a]' : 'text-gray-400'}`}>
+                      Source Language
                     </label>
+                    {detectedLangName && (
+                      <span className="text-[10px] text-[#00d68f] font-semibold">{detectedLangName}</span>
+                    )}
                   </div>
-                  
-                  {/* Custom Dropdown */}
+
                   <select
                     value={sourceLang}
                     onChange={(e) => setSourceLang(e.target.value)}
-                    className={`w-full p-4 rounded-2xl border font-bold text-sm tracking-wide font-sans cursor-pointer ${
-                      darkMode ? 'glass-input' : 'glass-input-light'
-                    }`}
+                    className={`w-full px-4 py-3 rounded-xl border text-sm font-semibold cursor-pointer ${darkMode ? 'glass-input' : 'glass-input-light'}`}
                   >
                     {LANGUAGES.map((lang) => (
-                      <option key={lang.code} value={lang.code} className={darkMode ? 'bg-navy-dark text-white' : 'bg-white text-gray-900'}>
+                      <option key={lang.code} value={lang.code} className={darkMode ? 'bg-[#070c1a] text-white' : 'bg-white text-gray-900'}>
                         {lang.flag} {lang.name}
                       </option>
                     ))}
                   </select>
 
-                  {/* Input TextArea */}
+                  {/* Textarea */}
                   <div className="relative flex-1">
                     <textarea
                       value={inputText}
                       onChange={(e) => setInputText(e.target.value)}
-                      placeholder="Type or paste contents to translate..."
+                      placeholder="Type or paste text to translate..."
                       maxLength={5000}
-                      rows={6}
-                      className={`w-full h-full p-5 rounded-2xl border text-sm font-sans leading-relaxed resize-none focus:outline-none ${
+                      rows={7}
+                      className={`w-full h-full px-5 py-4 rounded-xl border text-sm font-sans leading-relaxed resize-none focus:outline-none ${
                         darkMode ? 'glass-input' : 'glass-input-light'
                       }`}
                     />
-                    
-                    {/* Floating characters */}
-                    <span className="absolute bottom-3 right-4 text-[10px] font-bold text-gray-500">
-                      {inputText.length} / 5000
+                    <span className={`absolute bottom-3 right-4 text-[10px] font-mono font-semibold ${
+                      inputText.length > 4500 ? 'text-rose-400' : 'text-[#4a5a7a]'
+                    }`}>
+                      {inputText.length}/5000
                     </span>
                   </div>
 
-                  {/* Icon Panel bottom */}
-                  <div className="flex items-center justify-between pt-1">
-                    <div className="flex items-center space-x-2">
-                      {/* Microphone voice typing */}
+                  {/* Source action row */}
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
                       <button
                         onClick={toggleVoiceInput}
-                        className={`p-3 rounded-xl border transition-all ${
-                          isListening
-                            ? 'bg-rose-500/20 border-rose-500 text-rose-500 animate-pulse'
-                            : darkMode
-                              ? 'bg-navy-light/40 border-white/5 hover:border-emerald-500/30 text-gray-300 hover:text-emerald-400'
-                              : 'bg-white border-black/10 hover:border-emerald-500 text-gray-700 hover:text-emerald-600'
-                        }`}
                         title="Voice Input (Ctrl+Alt+V)"
-                      >
-                        <Mic className="w-4.5 h-4.5" />
-                      </button>
-
-                      {/* Paste Button */}
-                      <button
-                        onClick={pasteFromClipboard}
-                        className={`p-3 rounded-xl border transition-all ${
-                          darkMode
-                            ? 'bg-navy-light/40 border-white/5 hover:border-emerald-500/30 text-gray-300 hover:text-emerald-400'
-                            : 'bg-white border-black/10 hover:border-emerald-500 text-gray-700 hover:text-emerald-600'
+                        className={`${darkMode ? 'icon-btn' : 'icon-btn-light'} ${
+                          isListening ? '!bg-rose-500/20 !border-rose-500 !text-rose-400' : ''
                         }`}
-                        title="Paste"
                       >
-                        <Clipboard className="w-4.5 h-4.5" />
+                        <Mic className="w-4 h-4" />
+                      </button>
+                      <button onClick={pasteFromClipboard} title="Paste" className={darkMode ? 'icon-btn' : 'icon-btn-light'}>
+                        <Clipboard className="w-4 h-4" />
                       </button>
                     </div>
-
-                    {/* Clear Button */}
-                    <button
-                      onClick={() => setInputText('')}
-                      className={`p-3 rounded-xl border transition-all ${
-                        darkMode
-                          ? 'bg-navy-light/40 border-white/5 hover:border-rose-500/30 text-gray-300 hover:text-rose-400'
-                          : 'bg-white border-black/10 hover:border-rose-500 text-gray-700 hover:text-rose-600'
-                      }`}
-                      title="Clear Text"
-                    >
-                      <Trash2 className="w-4.5 h-4.5" />
+                    <button onClick={() => setInputText('')} title="Clear" className={`${darkMode ? 'icon-btn' : 'icon-btn-light'} hover:!text-rose-400 hover:!border-rose-500/30`}>
+                      <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
 
-                  {/* Active Audio Waveform when voice is recording */}
+                  {/* Voice waveform */}
                   {isListening && (
-                    <div className="flex items-center justify-center space-x-1.5 h-8 bg-emerald-500/5 rounded-xl border border-emerald-500/20">
-                      <span className="text-[10px] text-emerald-400 uppercase tracking-widest font-extrabold mr-1">Listening:</span>
-                      <span className="audio-wave-bar" />
-                      <span className="audio-wave-bar" />
-                      <span className="audio-wave-bar" />
-                      <span className="audio-wave-bar" />
-                      <span className="audio-wave-bar" />
-                      <span className="audio-wave-bar" />
-                      <span className="audio-wave-bar" />
+                    <div className="flex items-center justify-center gap-1.5 h-9 bg-[#00d68f]/[0.05] rounded-xl border border-[#00d68f]/20 px-4">
+                      <span className="text-[10px] text-[#00d68f] uppercase tracking-widest font-bold mr-2">Listening</span>
+                      {[...Array(7)].map((_, i) => <span key={i} className="audio-wave-bar" />)}
                     </div>
                   )}
                 </div>
 
-                {/* Middle Action Controls */}
-                <div className="lg:col-span-2 flex lg:flex-col items-center justify-center space-y-4 py-2 lg:py-0">
-                  {/* Swap Languages Arrow Button */}
+                {/* ── Middle: Actions ── */}
+                <div className="lg:col-span-2 flex lg:flex-col items-center justify-center gap-4 py-2">
+                  {/* Swap button */}
                   <motion.button
                     whileHover={{ scale: 1.1, rotate: 180 }}
                     whileTap={{ scale: 0.9 }}
                     onClick={swapLanguages}
                     disabled={sourceLang === 'auto'}
-                    className={`p-3.5 rounded-full border shadow-md transition-all cursor-pointer ${
-                      sourceLang === 'auto'
-                        ? 'opacity-40 cursor-not-allowed border-gray-700 text-gray-500'
-                        : darkMode
-                          ? 'bg-navy-light hover:border-emerald-500 text-white'
-                          : 'bg-white border-black/10 hover:border-emerald-500 text-gray-800'
-                    }`}
                     title="Swap Languages (Ctrl+Shift+S)"
+                    className={`w-11 h-11 rounded-full border flex items-center justify-center transition-all ${
+                      sourceLang === 'auto'
+                        ? 'opacity-30 cursor-not-allowed border-white/10'
+                        : darkMode
+                          ? 'border-white/10 bg-white/[0.04] text-[#00d68f] hover:border-[#00d68f]/40 hover:bg-[#00d68f]/[0.08]'
+                          : 'border-black/10 bg-white text-emerald-600 hover:border-emerald-400/50'
+                    }`}
                   >
-                    <ArrowLeftRight className="w-5 h-5 text-emerald-400" />
+                    <ArrowLeftRight className="w-4.5 h-4.5" />
                   </motion.button>
 
-                  {/* Large Circular Translate Trigger */}
+                  {/* Translate button */}
                   <motion.button
-                    whileHover={{ scale: 1.05, boxShadow: '0 0 25px rgba(16, 185, 129, 0.4)' }}
-                    whileTap={{ scale: 0.95 }}
+                    whileHover={{ scale: 1.06, boxShadow: '0 0 30px rgba(0,214,143,0.4)' }}
+                    whileTap={{ scale: 0.94 }}
                     onClick={handleTranslate}
                     disabled={isTranslating}
-                    className="w-16 h-16 rounded-full bg-gradient-to-tr from-emerald-500 to-blue-600 flex items-center justify-center text-white cursor-pointer shadow-lg relative group"
-                    title="Translate Text (Ctrl+Enter)"
+                    title="Translate (Ctrl+Enter)"
+                    className="w-16 h-16 rounded-full bg-gradient-to-tr from-[#00d68f] to-[#3b82f6] flex items-center justify-center text-white cursor-pointer shadow-lg shadow-emerald-500/25 relative"
                   >
-                    {isTranslating ? (
-                      <Loader2 className="w-6 h-6 animate-spin text-white" />
-                    ) : (
-                      <Sparkles className="w-6 h-6 text-white group-hover:rotate-12 transition-transform" />
-                    )}
+                    {isTranslating
+                      ? <Loader2 className="w-6 h-6 animate-spin" />
+                      : <Sparkles className="w-6 h-6" />
+                    }
                   </motion.button>
                 </div>
 
-                {/* Right Target Panel */}
-                <div className="lg:col-span-5 flex flex-col items-stretch space-y-4">
-                  {/* Target dropdown with Favorite Pin clicker */}
+                {/* ── Right: Target Panel ── */}
+                <div className="lg:col-span-5 flex flex-col gap-3">
                   <div className="flex items-center justify-between">
-                    <label className={`text-xs uppercase font-extrabold tracking-widest ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                    <label className={`text-[10px] font-bold uppercase tracking-[0.12em] ${darkMode ? 'text-[#4a5a7a]' : 'text-gray-400'}`}>
                       Target Language
                     </label>
                     {targetLang !== 'auto' && (
                       <button
                         onClick={() => toggleFavorite(targetLang)}
-                        className="flex items-center space-x-1 text-[11px] font-bold text-gray-400 hover:text-amber-400 transition-all"
+                        className={`flex items-center gap-1 text-[10px] font-semibold transition-all ${
+                          favorites.includes(targetLang) ? 'text-amber-400' : darkMode ? 'text-[#4a5a7a] hover:text-amber-400' : 'text-gray-400 hover:text-amber-500'
+                        }`}
                       >
-                        <Star className={`w-3.5 h-3.5 ${favorites.includes(targetLang) ? 'text-amber-400 fill-amber-400' : ''}`} />
-                        <span>Pin Pair</span>
+                        <Star className={`w-3 h-3 ${favorites.includes(targetLang) ? 'fill-amber-400' : ''}`} />
+                        <span>{favorites.includes(targetLang) ? 'Pinned' : 'Pin'}</span>
                       </button>
                     )}
                   </div>
 
-                  {/* Custom Dropdown */}
                   <select
                     value={targetLang}
                     onChange={(e) => setTargetLang(e.target.value)}
-                    className={`w-full p-4 rounded-2xl border font-bold text-sm tracking-wide font-sans cursor-pointer ${
-                      darkMode ? 'glass-input' : 'glass-input-light'
-                    }`}
+                    className={`w-full px-4 py-3 rounded-xl border text-sm font-semibold cursor-pointer ${darkMode ? 'glass-input' : 'glass-input-light'}`}
                   >
                     {LANGUAGES.filter(l => l.code !== 'auto').map((lang) => (
-                      <option key={lang.code} value={lang.code} className={darkMode ? 'bg-navy-dark text-white' : 'bg-white text-gray-900'}>
+                      <option key={lang.code} value={lang.code} className={darkMode ? 'bg-[#070c1a] text-white' : 'bg-white text-gray-900'}>
                         {lang.flag} {lang.name}
                       </option>
                     ))}
                   </select>
 
-                  {/* Output TextArea */}
-                  <div className="relative flex-1">
-                    <div
-                      className={`w-full h-full min-h-[160px] p-5 rounded-2xl border text-sm font-sans leading-relaxed overflow-y-auto select-text ${
-                        darkMode ? 'glass-input' : 'glass-input-light'
-                      } ${!translatedText ? 'text-gray-500 italic' : ''}`}
-                    >
-                      {isTranslating ? (
-                        <div className="flex items-center justify-center h-full space-x-2">
-                          <Loader2 className="w-5 h-5 animate-spin text-emerald-400" />
-                          <span className="text-sm font-bold text-emerald-400 tracking-wider">AI Translating...</span>
-                        </div>
-                      ) : (
-                        translatedText || 'AI Translation will render here...'
-                      )}
-                    </div>
+                  {/* Output display */}
+                  <div className={`relative flex-1 min-h-[180px] px-5 py-4 rounded-xl border text-sm font-sans leading-relaxed overflow-y-auto select-text ${
+                    darkMode ? 'glass-input' : 'glass-input-light'
+                  } ${
+                    !translatedText && !isTranslating ? (darkMode ? 'text-[#4a5a7a] italic' : 'text-gray-400 italic') : ''
+                  }`}>
+                    {isTranslating ? (
+                      <div className="flex items-center gap-2.5 h-full">
+                        <Loader2 className="w-4.5 h-4.5 animate-spin text-[#00d68f]" />
+                        <span className="text-sm font-semibold text-[#00d68f]">Translating with AI...</span>
+                      </div>
+                    ) : (
+                      translatedText || 'Translation will appear here...'
+                    )}
                   </div>
 
-                  {/* Audio read back + Download actions */}
-                  <div className="flex items-center justify-between pt-1">
-                    <div className="flex items-center space-x-2">
-                      {/* Speak Translation with voice controls */}
+                  {/* Output action row */}
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
                       <button
                         onClick={speakTranslation}
                         disabled={!translatedText}
-                        className={`p-3 rounded-xl border transition-all ${
-                          speechState === 'playing'
-                            ? 'bg-emerald-500/20 border-emerald-500 text-emerald-500'
-                            : speechState === 'paused'
-                              ? 'bg-amber-500/20 border-amber-500 text-amber-500'
-                              : darkMode
-                                ? 'bg-navy-light/40 border-white/5 hover:border-emerald-500/30 text-gray-300 hover:text-emerald-400 disabled:opacity-40 disabled:hover:border-white/5'
-                                : 'bg-white border-black/10 hover:border-emerald-500 text-gray-700 hover:text-emerald-600 disabled:opacity-40 disabled:hover:border-black/10'
+                        title={speechState === 'playing' ? 'Pause' : 'Text-to-Speech'}
+                        className={`${darkMode ? 'icon-btn' : 'icon-btn-light'} ${
+                          speechState === 'playing' ? '!text-[#00d68f] !border-[#00d68f]/40 !bg-[#00d68f]/10' :
+                          speechState === 'paused'  ? '!text-amber-400 !border-amber-400/40 !bg-amber-400/10' : ''
                         }`}
-                        title={speechState === 'playing' ? "Pause Synthesis" : "Text to Speech Output"}
                       >
-                        {speechState === 'playing' ? <Pause className="w-4.5 h-4.5" /> : <Volume2 className="w-4.5 h-4.5" />}
+                        {speechState === 'playing' ? <Pause className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
                       </button>
-
-                      {/* Stop Voice Synthesis */}
                       {speechState !== 'stopped' && (
-                        <button
-                          onClick={stopSpeaking}
-                          className="p-3 rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 transition-all animate-fade"
-                          title="Stop Text to Speech"
-                        >
-                          <Square className="w-4.5 h-4.5" />
+                        <button onClick={stopSpeaking} className={`${darkMode ? 'icon-btn' : 'icon-btn-light'} !text-rose-400 !border-rose-500/30`}>
+                          <Square className="w-4 h-4" />
                         </button>
                       )}
-
-                      {/* Copy Translation */}
-                      <button
-                        onClick={() => copyToClipboard(translatedText)}
-                        disabled={!translatedText}
-                        className={`p-3 rounded-xl border transition-all ${
-                          darkMode
-                            ? 'bg-navy-light/40 border-white/5 hover:border-emerald-500/30 text-gray-300 hover:text-emerald-400 disabled:opacity-40'
-                            : 'bg-white border-black/10 hover:border-emerald-500 text-gray-700 hover:text-emerald-600 disabled:opacity-40'
-                        }`}
-                        title="Copy to Clipboard (Ctrl+Alt+C)"
-                      >
-                        <Copy className="w-4.5 h-4.5" />
+                      <button onClick={() => copyToClipboard(translatedText)} disabled={!translatedText} title="Copy (Ctrl+Alt+C)" className={darkMode ? 'icon-btn' : 'icon-btn-light'}>
+                        <Copy className="w-4 h-4" />
                       </button>
                     </div>
-
-                    <div className="flex items-center space-x-2">
-                      {/* Download TXT */}
-                      <button
-                        onClick={downloadTXT}
-                        disabled={!translatedText}
-                        className={`p-3 rounded-xl border transition-all ${
-                          darkMode
-                            ? 'bg-navy-light/40 border-white/5 hover:border-emerald-500/30 text-gray-300 hover:text-emerald-400 disabled:opacity-40'
-                            : 'bg-white border-black/10 hover:border-emerald-500 text-gray-700 hover:text-emerald-600 disabled:opacity-40'
-                        }`}
-                        title="Download TXT"
-                      >
-                        <Download className="w-4.5 h-4.5" />
+                    <div className="flex items-center gap-2">
+                      <button onClick={downloadTXT} disabled={!translatedText} title="Download" className={darkMode ? 'icon-btn' : 'icon-btn-light'}>
+                        <Download className="w-4 h-4" />
                       </button>
-
-                      {/* Share translation */}
-                      <button
-                        onClick={shareTranslation}
-                        disabled={!translatedText}
-                        className={`p-3 rounded-xl border transition-all ${
-                          darkMode
-                            ? 'bg-navy-light/40 border-white/5 hover:border-emerald-500/30 text-gray-300 hover:text-emerald-400 disabled:opacity-40'
-                            : 'bg-white border-black/10 hover:border-emerald-500 text-gray-700 hover:text-emerald-600 disabled:opacity-40'
-                        }`}
-                        title="Share Translation"
-                      >
-                        <Share2 className="w-4.5 h-4.5" />
+                      <button onClick={shareTranslation} disabled={!translatedText} title="Share" className={darkMode ? 'icon-btn' : 'icon-btn-light'}>
+                        <Share2 className="w-4 h-4" />
                       </button>
                     </div>
                   </div>
 
-                  {/* Speech rate slider */}
+                  {/* Speed slider */}
                   {speechState !== 'stopped' && (
-                    <div className="flex items-center space-x-3 px-1.5 py-2 bg-navy-light/10 border border-white/5 rounded-xl mt-2 animate-fade">
-                      <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Speed:</span>
+                    <div className={`flex items-center gap-3 px-4 py-2.5 rounded-xl border ${darkMode ? 'border-white/[0.07] bg-white/[0.03]' : 'border-black/[0.07] bg-black/[0.02]'}`}>
+                      <span className={`text-[10px] font-bold uppercase tracking-widest ${darkMode ? 'text-[#4a5a7a]' : 'text-gray-400'}`}>Speed</span>
                       <input
-                        type="range"
-                        min="0.5"
-                        max="2"
-                        step="0.1"
+                        type="range" min="0.5" max="2" step="0.1"
                         value={speechSpeed}
                         onChange={(e) => setSpeechSpeed(parseFloat(e.target.value))}
-                        className="flex-1 accent-emerald-500 h-1 rounded-lg cursor-pointer"
+                        className="flex-1 accent-emerald-500 h-1 rounded cursor-pointer"
                       />
-                      <span className="text-[10px] font-bold text-emerald-400 w-8">{speechSpeed}x</span>
+                      <span className="text-[10px] font-bold text-[#00d68f] font-mono w-8">{speechSpeed}x</span>
                     </div>
                   )}
                 </div>
@@ -920,78 +847,61 @@ export default function Translator({ darkMode, onTranslationComplete, favorites,
                   </div>
                 </div>
 
-                <div 
+                {/* File dropzone */}
+                <div
                   onClick={() => fileInputRef.current.click()}
-                  className={`w-full max-w-xl p-10 rounded-2xl border-2 border-dashed flex flex-col items-center justify-center cursor-pointer transition-all ${
-                    darkMode 
-                      ? 'border-white/10 hover:border-emerald-500 bg-white/5 hover:bg-white/10 text-white' 
-                      : 'border-black/10 hover:border-emerald-500 bg-black/5 hover:bg-black/10 text-gray-900'
+                  className={`w-full max-w-xl p-12 rounded-2xl border-2 border-dashed flex flex-col items-center justify-center cursor-pointer transition-all group ${
+                    darkMode
+                      ? 'border-white/[0.08] hover:border-[#00d68f]/40 bg-white/[0.02] hover:bg-[#00d68f]/[0.03]'
+                      : 'border-black/[0.08] hover:border-emerald-400/50 bg-black/[0.02] hover:bg-emerald-50/50'
                   }`}
                 >
-                  <input
-                    type="file"
-                    ref={fileInputRef}
-                    onChange={handleFileChange}
-                    accept=".txt,.pdf,.docx"
-                    className="hidden"
-                  />
-                  <div className="p-4 rounded-xl bg-gradient-to-tr from-emerald-400 to-blue-500 text-white shadow-lg mb-4">
-                    <Upload className="w-6 h-6 animate-bounce" />
+                  <input type="file" ref={fileInputRef} onChange={handleFileChange} accept=".txt,.pdf,.docx" className="hidden" />
+                  <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-[#00d68f] to-[#3b82f6] flex items-center justify-center text-white shadow-lg shadow-emerald-500/20 mb-5 group-hover:scale-105 transition-transform">
+                    <Upload className="w-6 h-6" />
                   </div>
-                  <span className="text-base font-bold mb-2">Upload document file</span>
-                  <span className="text-xs text-gray-500">Supports .TXT, .PDF, or .DOCX files (Up to 10MB)</span>
+                  <p className={`text-base font-bold font-display mb-1.5 ${darkMode ? 'text-white' : 'text-gray-900'}`}>Upload a document</p>
+                  <p className={`text-xs ${darkMode ? 'text-[#4a5a7a]' : 'text-gray-400'}`}>Supports .TXT, .PDF, .DOCX · Up to 10 MB</p>
                 </div>
 
                 {uploadedFile && (
-                  <div className={`p-4 rounded-xl border flex items-center justify-between w-full max-w-xl ${
-                    darkMode ? 'bg-navy-light/40 border-white/5' : 'bg-gray-50 border-black/10'
+                  <div className={`flex items-center justify-between w-full max-w-xl px-4 py-3.5 rounded-xl border ${
+                    darkMode ? 'border-white/[0.07] bg-white/[0.03]' : 'border-black/[0.07] bg-white'
                   }`}>
-                    <div className="flex items-center space-x-3 text-left">
-                      <div className="p-2 rounded bg-emerald-500/10 text-emerald-400">
-                        <FileText className="w-5 h-5" />
+                    <div className="flex items-center gap-3">
+                      <div className="w-9 h-9 rounded-xl bg-[#00d68f]/10 border border-[#00d68f]/20 flex items-center justify-center">
+                        <FileText className="w-4 h-4 text-[#00d68f]" />
                       </div>
                       <div>
-                        <p className="text-sm font-bold truncate max-w-[200px] sm:max-w-xs">{uploadedFile.name}</p>
-                        <p className="text-[10px] text-gray-500">{(uploadedFile.size / 1024).toFixed(1)} KB</p>
+                        <p className={`text-sm font-semibold truncate max-w-[220px] ${darkMode ? 'text-white' : 'text-gray-900'}`}>{uploadedFile.name}</p>
+                        <p className="text-[10px] text-[#4a5a7a] font-mono">{(uploadedFile.size / 1024).toFixed(1)} KB</p>
                       </div>
                     </div>
-                    
-                    <button
-                      onClick={() => { setUploadedFile(null); setFileContent(''); }}
-                      className="text-gray-500 hover:text-rose-500 p-2"
-                    >
-                      <Trash2 className="w-4.5 h-4.5" />
+                    <button onClick={() => { setUploadedFile(null); setFileContent(''); }} className={`${darkMode ? 'icon-btn' : 'icon-btn-light'} !w-8 !h-8 !rounded-lg hover:!text-rose-400`}>
+                      <Trash2 className="w-3.5 h-3.5" />
                     </button>
                   </div>
                 )}
 
                 {fileContent && (
-                  <div className="w-full max-w-xl flex flex-col space-y-4">
-                    <div className={`p-4 rounded-xl border text-left text-xs max-h-40 overflow-y-auto ${
-                      darkMode ? 'bg-navy-dark border-white/5 text-gray-300' : 'bg-white border-black/10 text-gray-600'
+                  <div className="w-full max-w-xl flex flex-col gap-4">
+                    <div className={`px-5 py-4 rounded-xl border text-left text-xs max-h-44 overflow-y-auto font-mono leading-relaxed ${
+                      darkMode ? 'border-white/[0.07] bg-white/[0.02] text-[#8b9cc0]' : 'border-black/[0.07] bg-white text-gray-600'
                     }`}>
-                      <span className="font-bold text-emerald-400 block mb-1">Extracted Text:</span>
+                      <span className="text-[#00d68f] font-bold block mb-2 font-sans uppercase tracking-wider text-[10px]">Extracted Content</span>
                       {fileContent}
                     </div>
-
                     <motion.button
-                      whileHover={{ scale: 1.02, boxShadow: '0 0 15px rgba(16,185,129,0.3)' }}
+                      whileHover={{ scale: 1.02 }}
                       whileTap={{ scale: 0.98 }}
                       onClick={handleFileTranslate}
                       disabled={fileTranslating}
-                      className="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-blue-600 text-white font-bold cursor-pointer flex items-center justify-center space-x-2"
+                      className="btn-primary w-full justify-center !rounded-xl"
                     >
-                      {fileTranslating ? (
-                        <>
-                          <Loader2 className="w-5 h-5 animate-spin" />
-                          <span>AI Processing translation...</span>
-                        </>
-                      ) : (
-                        <>
-                          <Sparkles className="w-5 h-5" />
-                          <span>Translate & Download Translated File</span>
-                        </>
-                      )}
+                      {fileTranslating
+                        ? <><Loader2 className="w-4 h-4 animate-spin" /><span>Processing...</span></>
+                        : <><Sparkles className="w-4 h-4" /><span>Translate & Download</span></>
+                      }
                     </motion.button>
                   </div>
                 )}
@@ -1040,85 +950,71 @@ export default function Translator({ darkMode, onTranslationComplete, favorites,
                 </div>
 
                 {!imagePreviewUrl ? (
-                  <div 
+                  <div
                     onClick={() => imageInputRef.current.click()}
-                    className={`w-full max-w-xl p-10 rounded-2xl border-2 border-dashed flex flex-col items-center justify-center cursor-pointer transition-all ${
-                      darkMode 
-                        ? 'border-white/10 hover:border-emerald-500 bg-white/5 hover:bg-white/10 text-white' 
-                        : 'border-black/10 hover:border-emerald-500 bg-black/5 hover:bg-black/10 text-gray-900'
+                    className={`w-full max-w-xl p-12 rounded-2xl border-2 border-dashed flex flex-col items-center justify-center cursor-pointer transition-all group ${
+                      darkMode
+                        ? 'border-white/[0.08] hover:border-[#00d68f]/40 bg-white/[0.02] hover:bg-[#00d68f]/[0.03]'
+                        : 'border-black/[0.08] hover:border-emerald-400/50 bg-black/[0.02] hover:bg-emerald-50/50'
                     }`}
                   >
-                    <input
-                      type="file"
-                      ref={imageInputRef}
-                      onChange={handleImageChange}
-                      accept="image/*"
-                      className="hidden"
-                    />
-                    <div className="p-4 rounded-xl bg-gradient-to-tr from-emerald-400 to-blue-500 text-white shadow-lg mb-4">
+                    <input type="file" ref={imageInputRef} onChange={handleImageChange} accept="image/*" className="hidden" />
+                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-violet-500 to-[#3b82f6] flex items-center justify-center text-white shadow-lg shadow-violet-500/20 mb-5 group-hover:scale-105 transition-transform">
                       <ImageIcon className="w-6 h-6" />
                     </div>
-                    <span className="text-base font-bold mb-2">Upload or Drag image file</span>
-                    <span className="text-xs text-gray-500">Supports JPG, PNG, WEBP (Simulated holographic OCR scanning)</span>
+                    <p className={`text-base font-bold font-display mb-1.5 ${darkMode ? 'text-white' : 'text-gray-900'}`}>Upload an image</p>
+                    <p className={`text-xs ${darkMode ? 'text-[#4a5a7a]' : 'text-gray-400'}`}>Supports JPG, PNG, WEBP · OCR text extraction</p>
                   </div>
                 ) : (
-                  <div className="w-full max-w-2xl flex flex-col md:flex-row items-stretch gap-6">
-                    {/* Image side */}
-                    <div className="flex-1 flex flex-col items-center space-y-3">
-                      <span className="text-xs font-bold text-emerald-400 uppercase tracking-widest">Image Source</span>
-                      <div className="relative rounded-xl overflow-hidden border border-white/10 w-full max-h-60 bg-black/40 flex items-center justify-center">
-                        <img src={imagePreviewUrl} alt="Uploaded source" className="object-contain w-full h-full max-h-60" />
-                        
-                        {/* Futuristic Green Scanning Line */}
+                  <div className="w-full max-w-2xl flex flex-col md:flex-row gap-6">
+                    {/* Image preview */}
+                    <div className="flex-1 flex flex-col gap-3">
+                      <p className={`text-[10px] font-bold uppercase tracking-wider ${darkMode ? 'text-[#4a5a7a]' : 'text-gray-400'}`}>Image Source</p>
+                      <div className={`relative rounded-xl overflow-hidden border w-full max-h-60 flex items-center justify-center ${darkMode ? 'border-white/[0.08] bg-black/40' : 'border-black/[0.08] bg-gray-100'}`}>
+                        <img src={imagePreviewUrl} alt="Uploaded" className="object-contain w-full h-full max-h-60" />
                         {imageScanning && (
                           <motion.div
-                            className="absolute left-0 right-0 h-1 bg-emerald-400 shadow-[0_0_15px_#10b981]"
+                            className="absolute left-0 right-0 h-0.5 bg-[#00d68f] shadow-[0_0_12px_#00d68f]"
                             animate={{ top: ['0%', '98%', '0%'] }}
                             transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
                           />
                         )}
                       </div>
-                      
-                      <div className="flex items-center space-x-2 w-full">
+                      <div className="flex gap-2">
                         <button
                           onClick={scanImageOCR}
                           disabled={imageScanning}
-                          className="flex-1 py-2.5 rounded-xl border border-emerald-500/20 bg-emerald-500/10 text-emerald-400 font-bold hover:bg-emerald-500/20 text-xs tracking-wider uppercase cursor-pointer"
+                          className="flex-1 btn-primary !rounded-xl !py-2.5 !text-xs justify-center"
                         >
-                          {imageScanning ? "OCR Laser Scanning..." : "👁️ Laser Scan OCR"}
+                          {imageScanning ? <><Loader2 className="w-3.5 h-3.5 animate-spin" /><span>Scanning...</span></> : <><Sparkles className="w-3.5 h-3.5" /><span>Scan with OCR</span></>}
                         </button>
-                        <button
-                          onClick={() => { setUploadedImage(null); setImagePreviewUrl(''); setImageExtractedText(''); }}
-                          className="p-2.5 rounded-xl border border-rose-500/20 bg-rose-500/10 text-rose-400 hover:bg-rose-500/20"
-                        >
+                        <button onClick={() => { setUploadedImage(null); setImagePreviewUrl(''); setImageExtractedText(''); }} className={`${darkMode ? 'icon-btn' : 'icon-btn-light'} hover:!text-rose-400`}>
                           <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
                     </div>
 
-                    {/* Results side */}
-                    <div className="flex-1 flex flex-col items-stretch text-left">
-                      <span className="text-xs font-bold text-blue-400 uppercase tracking-widest text-center md:text-left mb-3">Extracted Output</span>
-                      
-                      <div className={`p-4 rounded-xl border flex-1 text-sm font-sans mb-3 min-h-[160px] ${
-                        darkMode ? 'bg-navy-dark border-white/5 text-gray-300' : 'bg-white border-black/10 text-gray-800'
+                    {/* OCR output */}
+                    <div className="flex-1 flex flex-col gap-3">
+                      <p className={`text-[10px] font-bold uppercase tracking-wider ${darkMode ? 'text-[#4a5a7a]' : 'text-gray-400'}`}>Extracted Text</p>
+                      <div className={`flex-1 min-h-[160px] px-5 py-4 rounded-xl border text-xs font-mono leading-relaxed overflow-y-auto ${
+                        darkMode ? 'border-white/[0.07] bg-white/[0.02] text-[#8b9cc0]' : 'border-black/[0.07] bg-white text-gray-600'
                       }`}>
                         {imageScanning ? (
-                          <div className="flex flex-col items-center justify-center h-full space-y-2">
-                            <Loader2 className="w-5 h-5 animate-spin text-emerald-400" />
-                            <span className="text-xs text-emerald-400 font-bold animate-pulse">Running Neural OCR Scan...</span>
+                          <div className="flex flex-col items-center justify-center h-full gap-2">
+                            <Loader2 className="w-5 h-5 animate-spin text-[#00d68f]" />
+                            <span className="text-[11px] text-[#00d68f] font-semibold">Running OCR scan...</span>
                           </div>
                         ) : (
-                          imageExtractedText || <span className="text-gray-500 italic">Click "Laser Scan OCR" to extract layout nodes...</span>
+                          imageExtractedText || <span className={darkMode ? 'text-[#4a5a7a] italic' : 'text-gray-400 italic'}>Scan the image to extract text</span>
                         )}
                       </div>
-
                       <button
                         onClick={handleImageTranslate}
                         disabled={!imageExtractedText || isTranslating}
-                        className="py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-blue-600 text-white font-bold tracking-wide uppercase text-xs cursor-pointer disabled:opacity-40"
+                        className="btn-primary w-full justify-center !rounded-xl !text-xs disabled:opacity-40"
                       >
-                        {isTranslating ? "Translating Text..." : "Translate Scanned Nodes"}
+                        {isTranslating ? <><Loader2 className="w-3.5 h-3.5 animate-spin" /><span>Translating...</span></> : <><Sparkles className="w-3.5 h-3.5" /><span>Translate Extracted Text</span></>}
                       </button>
                     </div>
                   </div>
