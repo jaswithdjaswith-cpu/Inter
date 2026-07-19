@@ -92,6 +92,24 @@ export default function Translator({ darkMode, onTranslationComplete, favorites,
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [inputText, sourceLang, targetLang]);
 
+  // Helper to map code to standard BCP-47 locale tag
+  const getLanguageLocale = (langCode) => {
+    const mapping = {
+      'en': 'en-US',
+      'kn': 'kn-IN',
+      'hi': 'hi-IN',
+      'es': 'es-ES',
+      'fr': 'fr-FR',
+      'de': 'de-DE',
+      'ja': 'ja-JP',
+      'zh-CN': 'zh-CN',
+      'ar': 'ar-SA',
+      'it': 'it-IT',
+      'pt': 'pt-PT'
+    };
+    return mapping[langCode] || (langCode === 'auto' ? 'en-US' : langCode);
+  };
+
   // Speech Recognition Setup
   useEffect(() => {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -101,7 +119,7 @@ export default function Translator({ darkMode, onTranslationComplete, favorites,
       rec.interimResults = false;
       
       // Auto assign correct lang for speech recognition
-      rec.lang = sourceLang === 'auto' ? 'en-US' : sourceLang;
+      rec.lang = getLanguageLocale(sourceLang);
       
       rec.onstart = () => {
         setIsListening(true);
@@ -116,7 +134,11 @@ export default function Translator({ darkMode, onTranslationComplete, favorites,
 
       rec.onerror = (event) => {
         console.error('Speech recognition error', event);
-        showToast('Microphone error or speech not recognized.', 'error');
+        if (event.error === 'not-allowed') {
+          showToast('Microphone access denied. Enable permissions in browser.', 'error');
+        } else {
+          showToast('Voice not recognized. Please try again.', 'error');
+        }
         setIsListening(false);
       };
 
@@ -240,14 +262,48 @@ export default function Translator({ darkMode, onTranslationComplete, favorites,
 
   // Voice Input (Speech Recognition)
   const toggleVoiceInput = () => {
-    if (!recognitionRef.current) {
-      showToast('Speech Recognition not supported in this browser.', 'error');
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      showToast('Speech Recognition not supported in this browser. Please use Chrome or Edge.', 'error');
       return;
     }
-    if (isListening) {
-      recognitionRef.current.stop();
-    } else {
-      recognitionRef.current.start();
+
+    if (!recognitionRef.current) {
+      const rec = new SpeechRecognition();
+      rec.continuous = false;
+      rec.interimResults = false;
+      rec.lang = getLanguageLocale(sourceLang);
+      rec.onstart = () => setIsListening(true);
+      rec.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        setInputText((prev) => prev ? prev + ' ' + transcript : transcript);
+        showToast('Voice transcribed successfully!');
+      };
+      rec.onerror = () => setIsListening(false);
+      rec.onend = () => setIsListening(false);
+      recognitionRef.current = rec;
+    }
+
+    try {
+      if (isListening) {
+        recognitionRef.current.stop();
+        setIsListening(false);
+      } else {
+        recognitionRef.current.lang = getLanguageLocale(sourceLang);
+        recognitionRef.current.start();
+      }
+    } catch (err) {
+      console.error('Recognition toggle error:', err);
+      try {
+        recognitionRef.current.stop();
+      } catch (e) {}
+      setIsListening(false);
+      showToast('Microphone ready. Speak now.', 'success');
+      setTimeout(() => {
+        try {
+          recognitionRef.current.start();
+        } catch (e) {}
+      }, 250);
     }
   };
 
@@ -270,27 +326,49 @@ export default function Translator({ darkMode, onTranslationComplete, favorites,
       return;
     }
 
-    // Cancel active synthesis first
+    // Cancel active synthesis first to prevent deadlock
     window.speechSynthesis.cancel();
 
-    const utterance = new SpeechSynthesisUtterance(translatedText);
-    
-    // Attempt to match language code
-    utterance.lang = targetLang === 'auto' ? 'en' : targetLang;
-    utterance.rate = speechSpeed;
+    setTimeout(() => {
+      try {
+        const utterance = new SpeechSynthesisUtterance(translatedText);
+        
+        // Map target language to standard locale
+        const locale = getLanguageLocale(targetLang);
+        utterance.lang = locale;
+        utterance.rate = speechSpeed;
 
-    utterance.onend = () => {
-      setSpeechState('stopped');
-    };
+        // Try to match a specific voice on client browser for maximum compatibility
+        if (window.speechSynthesis) {
+          const voices = window.speechSynthesis.getVoices();
+          const matchingVoice = voices.find(voice => 
+            voice.lang.toLowerCase() === locale.toLowerCase() ||
+            voice.lang.toLowerCase().startsWith(locale.split('-')[0].toLowerCase())
+          );
+          if (matchingVoice) {
+            utterance.voice = matchingVoice;
+          }
+        }
 
-    utterance.onerror = (e) => {
-      console.error(e);
-      setSpeechState('stopped');
-    };
+        utterance.onend = () => {
+          setSpeechState('stopped');
+        };
 
-    utteranceRef.current = utterance;
-    window.speechSynthesis.speak(utterance);
-    setSpeechState('playing');
+        utterance.onerror = (e) => {
+          console.error('SpeechSynthesisUtterance error:', e);
+          setSpeechState('stopped');
+          window.speechSynthesis.cancel();
+        };
+
+        utteranceRef.current = utterance;
+        window.speechSynthesis.speak(utterance);
+        setSpeechState('playing');
+      } catch (err) {
+        console.error('Speech synthesis execution error:', err);
+        setSpeechState('stopped');
+        showToast('Voice playback failed', 'error');
+      }
+    }, 50);
   };
 
   const stopSpeaking = () => {
@@ -625,7 +703,7 @@ export default function Translator({ darkMode, onTranslationComplete, favorites,
                   </select>
 
                   {/* Textarea */}
-                  <div className="relative flex-1">
+                  <div className="relative flex-1 group">
                     <textarea
                       value={inputText}
                       onChange={(e) => setInputText(e.target.value)}
@@ -636,6 +714,28 @@ export default function Translator({ darkMode, onTranslationComplete, favorites,
                         darkMode ? 'glass-input' : 'glass-input-light'
                       }`}
                     />
+
+                    {/* Interactive Voice Assist Helper when empty */}
+                    {inputText === '' && !isListening && (
+                      <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none opacity-85 hover:opacity-100 transition-opacity">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            toggleVoiceInput();
+                          }}
+                          className={`pointer-events-auto flex items-center gap-2 px-4.5 py-3 rounded-full border text-xs font-bold transition-all shadow-md hover:scale-105 active:scale-95 ${
+                            darkMode 
+                              ? 'bg-surface-500 hover:bg-surface-400 border-white/10 hover:border-[#00d68f]/50 text-text-secondary hover:text-white' 
+                              : 'bg-white hover:bg-gray-50 border-black/10 hover:border-emerald-500 text-gray-500 hover:text-gray-900'
+                          }`}
+                        >
+                          <Mic className="w-4 h-4 text-[#00d68f] animate-pulse" />
+                          <span>Voice Assist: Click to speak</span>
+                        </button>
+                      </div>
+                    )}
+
                     <span className={`absolute bottom-3 right-4 text-[10px] font-mono font-semibold ${
                       inputText.length > 4500 ? 'text-rose-400' : 'text-[#4a5a7a]'
                     }`}>
