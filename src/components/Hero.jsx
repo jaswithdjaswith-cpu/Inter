@@ -71,8 +71,8 @@ export default function Hero({ onStartTranslating, onExploreFeatures, darkMode }
           </h1>
 
           {/* Subtitle */}
-          <p className={`text-lg leading-relaxed mb-8 max-w-[480px] ${darkMode ? 'text-[#8b9cc0]' : 'text-gray-500'}`}>
-            Translate instantly across <strong className={darkMode ? 'text-white font-semibold' : 'text-gray-800 font-semibold'}>100+ languages</strong> with voice input, OCR image scanning, file translation, and neural speech synthesis — all in one premium dashboard.
+          <p className={`text-lg leading-relaxed mb-8 max-w-[440px] ${darkMode ? 'text-[#8b9cc0]' : 'text-gray-500'}`}>
+            Translate across <strong className={darkMode ? 'text-white font-semibold' : 'text-gray-800 font-semibold'}>100+ languages</strong> with voice input, OCR scanning, and neural speech — instantly.
           </p>
 
           {/* Trust indicators */}

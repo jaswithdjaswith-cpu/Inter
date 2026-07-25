@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Search, Trash2, Calendar, ArrowRight, CornerDownRight, History } from 'lucide-react';
+import { X, Search, Trash2, Calendar, ArrowRight, CornerDownRight, History, BarChart3, Hash, Globe, Zap } from 'lucide-react';
 
-export default function HistoryDrawer({ isOpen, onClose, history, onDeleteItem, onClearHistory, darkMode }) {
+export default function HistoryDrawer({ isOpen, onClose, history, onDeleteItem, onClearHistory, darkMode, stats }) {
   const [searchQuery, setSearchQuery] = useState('');
 
   const filtered = history.filter(item =>
@@ -90,6 +90,57 @@ export default function HistoryDrawer({ isOpen, onClose, history, onDeleteItem, 
             </button>
           )}
         </div>
+
+        {/* Stats Dashboard */}
+        {stats && (
+          <div className={`px-6 py-4 border-b grid grid-cols-2 gap-3 ${
+            darkMode ? 'border-white/[0.05] bg-white/[0.01]' : 'border-black/[0.05] bg-black/[0.01]'
+          }`}>
+            {/* Total */}
+            <div className={`p-2.5 rounded-xl border flex items-center gap-2.5 ${darkMode ? 'bg-white/[0.02] border-white/[0.05]' : 'bg-white border-black/[0.05]'}`}>
+              <div className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-400 shrink-0">
+                <BarChart3 className="w-3.5 h-3.5 text-[#00d68f]" />
+              </div>
+              <div className="flex flex-col min-w-0">
+                <span className={`text-[9px] font-bold uppercase tracking-wider leading-none mb-1 ${darkMode ? 'text-[#4a5a7a]' : 'text-gray-400'}`}>Total</span>
+                <span className={`text-sm font-black leading-none ${darkMode ? 'text-white' : 'text-gray-900'}`}>{stats.totalCount}</span>
+              </div>
+            </div>
+
+            {/* Characters */}
+            <div className={`p-2.5 rounded-xl border flex items-center gap-2.5 ${darkMode ? 'bg-white/[0.02] border-white/[0.05]' : 'bg-white border-black/[0.05]'}`}>
+              <div className="p-1.5 rounded-lg bg-blue-500/10 text-blue-400 shrink-0">
+                <Hash className="w-3.5 h-3.5 text-[#3b82f6]" />
+              </div>
+              <div className="flex flex-col min-w-0">
+                <span className={`text-[9px] font-bold uppercase tracking-wider leading-none mb-1 ${darkMode ? 'text-[#4a5a7a]' : 'text-gray-400'}`}>Chars</span>
+                <span className={`text-sm font-black leading-none ${darkMode ? 'text-white' : 'text-gray-900'}`}>{stats.charactersCount?.toLocaleString()}</span>
+              </div>
+            </div>
+
+            {/* Today */}
+            <div className={`p-2.5 rounded-xl border flex items-center gap-2.5 ${darkMode ? 'bg-white/[0.02] border-white/[0.05]' : 'bg-white border-black/[0.05]'}`}>
+              <div className="p-1.5 rounded-lg bg-amber-500/10 text-amber-400 shrink-0">
+                <Zap className="w-3.5 h-3.5 text-amber-500" />
+              </div>
+              <div className="flex flex-col min-w-0">
+                <span className={`text-[9px] font-bold uppercase tracking-wider leading-none mb-1 ${darkMode ? 'text-[#4a5a7a]' : 'text-gray-400'}`}>Today</span>
+                <span className={`text-sm font-black leading-none ${darkMode ? 'text-white' : 'text-gray-900'}`}>{stats.todayCount}</span>
+              </div>
+            </div>
+
+            {/* Top Lang */}
+            <div className={`p-2.5 rounded-xl border flex items-center gap-2.5 ${darkMode ? 'bg-white/[0.02] border-white/[0.05]' : 'bg-white border-black/[0.05]'}`}>
+              <div className="p-1.5 rounded-lg bg-purple-500/10 text-purple-400 shrink-0">
+                <Globe className="w-3.5 h-3.5 text-purple-500" />
+              </div>
+              <div className="flex flex-col min-w-0">
+                <span className={`text-[9px] font-bold uppercase tracking-wider leading-none mb-1 ${darkMode ? 'text-[#4a5a7a]' : 'text-gray-400'}`}>Top Lang</span>
+                <span className={`text-xs font-bold leading-none truncate ${darkMode ? 'text-white' : 'text-gray-900'}`} title={stats.mostUsedLang}>{stats.mostUsedLang}</span>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Items */}
         <div className="flex-1 overflow-y-auto p-4 space-y-2.5">

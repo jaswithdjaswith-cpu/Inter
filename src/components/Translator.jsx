@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { 
   ArrowLeftRight, Copy, Volume2, Mic, Trash2, Clipboard, 
   Download, Share2, Upload, FileText, Image as ImageIcon, 
-  Sparkles, Star, Loader2, Play, Pause, Square, AlertCircle, CheckCircle2
+  Sparkles, Star, Loader2, Play, Pause, Square, AlertCircle, CheckCircle2, Info
 } from 'lucide-react';
 
 const LANGUAGES = [
@@ -591,21 +591,6 @@ export default function Translator({ darkMode, onTranslationComplete, favorites,
           </p>
         </div>
 
-        {/* Keyboard shortcuts */}
-        <div className="hidden md:flex items-center justify-center gap-5 mb-8 flex-wrap">
-          {[
-            ['Ctrl+Enter', 'Translate'],
-            ['Ctrl+Shift+S', 'Swap Langs'],
-            ['Ctrl+Alt+C', 'Copy'],
-            ['Ctrl+Alt+V', 'Voice'],
-          ].map(([key, label]) => (
-            <span key={key} className={`flex items-center gap-1.5 text-[11px] font-medium ${darkMode ? 'text-[#4a5a7a]' : 'text-gray-400'}`}>
-              <kbd>{key}</kbd>
-              <span>{label}</span>
-            </span>
-          ))}
-        </div>
-
         {/* Subtabs */}
         <div className="flex items-center justify-center gap-2 mb-8">
           {[
@@ -637,38 +622,30 @@ export default function Translator({ darkMode, onTranslationComplete, favorites,
           ))}
         </div>
 
-        {/* Pinned Favorites Bar */}
-        {favorites.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2 mb-6 px-1">
-            <span className={`flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest ${darkMode ? 'text-[#4a5a7a]' : 'text-gray-400'}`}>
-              <Star className="w-3 h-3 text-amber-400 fill-amber-400" />
-              Quick Switch:
-            </span>
-            {favorites.map((code) => {
-              const lang = LANGUAGES.find(l => l.code === code);
-              if (!lang) return null;
-              return (
-                <button
-                  key={code}
-                  onClick={() => { setTargetLang(code); showToast(`Switched to ${lang.name}`); }}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-[11px] font-bold transition-all ${
-                    targetLang === code
-                      ? 'bg-[#00d68f]/15 border-[#00d68f]/40 text-[#00d68f]'
-                      : darkMode
-                        ? 'border-white/[0.07] bg-white/[0.03] text-[#8b9cc0] hover:border-white/15'
-                        : 'border-black/[0.07] bg-white text-gray-600 hover:border-black/15'
-                  }`}
-                >
-                  <span>{lang.flag}</span>
-                  <span>{lang.name}</span>
-                </button>
-              );
-            })}
-          </div>
-        )}
-
         {/* Main Glass Container */}
         <div className={`w-full rounded-2xl ${darkMode ? 'glass-panel' : 'glass-panel-light'} p-6 md:p-8 neon-border shadow-2xl relative`}>
+          {/* Keyboard Shortcuts Tooltip */}
+          <div className="absolute top-4 right-4 z-20 group">
+            <button 
+              title="Keyboard Shortcuts"
+              className={`p-1.5 rounded-lg border text-xs transition-all cursor-pointer ${
+                darkMode ? 'border-white/10 bg-white/5 text-[#8b9cc0] hover:text-white hover:border-white/20' : 'border-black/10 bg-white text-gray-500 hover:text-gray-900 hover:border-black/20'
+              }`}
+            >
+              <Info className="w-4 h-4" />
+            </button>
+            <div className={`absolute right-0 top-8 w-44 p-3 rounded-xl border shadow-xl opacity-0 scale-95 pointer-events-none group-hover:opacity-100 group-hover:scale-100 group-focus-within:opacity-100 group-focus-within:scale-100 transition-all z-30 ${
+              darkMode ? 'bg-[#0f172a] border-white/10 text-gray-300' : 'bg-white border-black/10 text-gray-700'
+            }`}>
+              <h4 className="text-[10px] font-extrabold mb-2 uppercase tracking-wider text-[#00d68f]">Shortcuts</h4>
+              <div className="space-y-1.5 text-[9px] font-semibold">
+                <div className="flex justify-between items-center"><kbd className={`px-1 py-0.5 rounded ${darkMode ? 'bg-white/10' : 'bg-black/10'}`}>Ctrl+Enter</kbd> <span>Translate</span></div>
+                <div className="flex justify-between items-center"><kbd className={`px-1 py-0.5 rounded ${darkMode ? 'bg-white/10' : 'bg-black/10'}`}>Ctrl+Shift+S</kbd> <span>Swap</span></div>
+                <div className="flex justify-between items-center"><kbd className={`px-1 py-0.5 rounded ${darkMode ? 'bg-white/10' : 'bg-black/10'}`}>Ctrl+Alt+C</kbd> <span>Copy</span></div>
+                <div className="flex justify-between items-center"><kbd className={`px-1 py-0.5 rounded ${darkMode ? 'bg-white/10' : 'bg-black/10'}`}>Ctrl+Alt+V</kbd> <span>Voice</span></div>
+              </div>
+            </div>
+          </div>
           
           <AnimatePresence mode="wait">
             {activeSubTab === 'text' && (
@@ -707,34 +684,13 @@ export default function Translator({ darkMode, onTranslationComplete, favorites,
                     <textarea
                       value={inputText}
                       onChange={(e) => setInputText(e.target.value)}
-                      placeholder="Type or paste text to translate..."
+                      placeholder="Type or paste text here..."
                       maxLength={5000}
                       rows={7}
                       className={`w-full h-full px-5 py-4 rounded-xl border text-sm font-sans leading-relaxed resize-none focus:outline-none ${
                         darkMode ? 'glass-input' : 'glass-input-light'
                       }`}
                     />
-
-                    {/* Interactive Voice Assist Helper when empty */}
-                    {inputText === '' && !isListening && (
-                      <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none opacity-85 hover:opacity-100 transition-opacity">
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            toggleVoiceInput();
-                          }}
-                          className={`pointer-events-auto flex items-center gap-2 px-4.5 py-3 rounded-full border text-xs font-bold transition-all shadow-md hover:scale-105 active:scale-95 ${
-                            darkMode 
-                              ? 'bg-surface-500 hover:bg-surface-400 border-white/10 hover:border-[#00d68f]/50 text-text-secondary hover:text-white' 
-                              : 'bg-white hover:bg-gray-50 border-black/10 hover:border-emerald-500 text-gray-500 hover:text-gray-900'
-                          }`}
-                        >
-                          <Mic className="w-4 h-4 text-[#00d68f] animate-pulse" />
-                          <span>Voice Assist: Click to speak</span>
-                        </button>
-                      </div>
-                    )}
 
                     <span className={`absolute bottom-3 right-4 text-[10px] font-mono font-semibold ${
                       inputText.length > 4500 ? 'text-rose-400' : 'text-[#4a5a7a]'
@@ -839,6 +795,35 @@ export default function Translator({ darkMode, onTranslationComplete, favorites,
                       </option>
                     ))}
                   </select>
+
+                  {/* Compact Pinned Favorites Strip */}
+                  {favorites.length > 0 && (
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <Star className="w-3 h-3 text-amber-400 fill-amber-400 shrink-0" />
+                      {favorites.map((code) => {
+                        const lang = LANGUAGES.find(l => l.code === code);
+                        if (!lang) return null;
+                        const isActive = targetLang === code;
+                        return (
+                          <button
+                            key={code}
+                            onClick={() => { setTargetLang(code); showToast(`Switched to ${lang.name}`); }}
+                            title={lang.name}
+                            className={`flex items-center gap-1 px-2 py-1 rounded-lg border text-[11px] font-bold transition-all ${
+                              isActive
+                                ? 'bg-[#00d68f]/15 border-[#00d68f]/40 text-[#00d68f]'
+                                : darkMode
+                                  ? 'border-white/[0.07] bg-white/[0.03] text-[#8b9cc0] hover:border-white/15 hover:text-white'
+                                  : 'border-black/[0.07] bg-white text-gray-600 hover:border-black/15'
+                            }`}
+                          >
+                            <span className="text-xs">{lang.flag}</span>
+                            <span className="hidden sm:inline">{lang.name}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
 
                   {/* Output display */}
                   <div className={`relative flex-1 min-h-[180px] px-5 py-4 rounded-xl border text-sm font-sans leading-relaxed overflow-y-auto select-text ${

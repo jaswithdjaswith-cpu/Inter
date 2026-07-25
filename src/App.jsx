@@ -9,7 +9,6 @@ import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import Features from './components/Features';
 import Translator from './components/Translator';
-import Dashboard from './components/Dashboard';
 import HistoryDrawer from './components/HistoryDrawer';
 
 import './App.css';
@@ -94,7 +93,7 @@ export default function App() {
     return () => window.removeEventListener('mousemove', handleMouseMove);
   }, []);
 
-  // 4. Track Scroll parameters
+  // 4. Track Scroll parameters and update scroll spy
   useEffect(() => {
     const handleScroll = () => {
       const totalScroll = document.documentElement.scrollHeight - window.innerHeight;
@@ -102,6 +101,19 @@ export default function App() {
         setScrollProgress(document.documentElement.scrollTop / totalScroll);
       }
       setShowScrollTop(document.documentElement.scrollTop > 400);
+
+      // Scroll spy logic
+      const translatorSection = document.getElementById('translator-workspace');
+      const featuresSection = document.getElementById('features-section');
+      
+      const scrollPos = window.scrollY;
+      if (featuresSection && scrollPos >= featuresSection.offsetTop - 300) {
+        setActiveTab('features');
+      } else if (translatorSection && scrollPos >= translatorSection.offsetTop - 450) {
+        setActiveTab('translator');
+      } else {
+        setActiveTab('home');
+      }
     };
 
     window.addEventListener('scroll', handleScroll);
@@ -196,6 +208,11 @@ export default function App() {
     };
   };
 
+  const handleScrollToTranslator = () => {
+    const elem = document.getElementById('translator-workspace');
+    if (elem) elem.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+
   const handleScrollToFeatures = () => {
     const elem = document.getElementById('features-section');
     if (elem) elem.scrollIntoView({ behavior: 'smooth' });
@@ -251,57 +268,18 @@ export default function App() {
 
             {/* Core Page Sections */}
             <main className="flex-1 z-10 pt-20">
-              <AnimatePresence mode="wait">
-                {activeTab === 'home' && (
-                  <motion.div
-                    key="home"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.5 }}
-                  >
-                    <Hero 
-                      onStartTranslating={() => setActiveTab('translator')}
-                      onExploreFeatures={handleScrollToFeatures}
-                      darkMode={darkMode}
-                    />
-                    <Features darkMode={darkMode} />
-                  </motion.div>
-                )}
-
-                {activeTab === 'translator' && (
-                  <motion.div
-                    key="translator"
-                    initial={{ opacity: 0, y: 30 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -30 }}
-                    transition={{ duration: 0.5 }}
-                  >
-                    <Translator 
-                      darkMode={darkMode} 
-                      onTranslationComplete={handleNewTranslation}
-                      favorites={favorites}
-                      setFavorites={setFavorites}
-                    />
-                  </motion.div>
-                )}
-
-                {activeTab === 'dashboard' && (
-                  <motion.div
-                    key="dashboard"
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.95 }}
-                    transition={{ duration: 0.5 }}
-                  >
-                    <Dashboard 
-                      stats={getAnalyticsStats()} 
-                      history={history}
-                      darkMode={darkMode}
-                    />
-                  </motion.div>
-                )}
-              </AnimatePresence>
+              <Hero 
+                onStartTranslating={handleScrollToTranslator}
+                onExploreFeatures={handleScrollToFeatures}
+                darkMode={darkMode}
+              />
+              <Translator 
+                darkMode={darkMode} 
+                onTranslationComplete={handleNewTranslation}
+                favorites={favorites}
+                setFavorites={setFavorites}
+              />
+              <Features darkMode={darkMode} />
             </main>
 
             {/* History Drawer Overlay */}
@@ -312,6 +290,7 @@ export default function App() {
               onDeleteItem={handleDeleteHistoryItem}
               onClearHistory={handleClearHistory}
               darkMode={darkMode}
+              stats={getAnalyticsStats()}
             />
 
             {/* Floating Scroll Top Trigger */}

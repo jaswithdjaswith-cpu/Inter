@@ -13,10 +13,22 @@ export default function Navbar({ activeTab, setActiveTab, darkMode, toggleDarkMo
   }, []);
 
   const menuItems = [
-    { id: 'home',       label: 'Home' },
-    { id: 'translator', label: 'Translator' },
-    { id: 'dashboard',  label: 'Dashboard' },
+    { id: 'home',       label: 'Home',       target: 'top' },
+    { id: 'translator', label: 'Translator', target: 'translator-workspace' },
+    { id: 'features',   label: 'Features',   target: 'features-section' },
   ];
+
+  const handleItemClick = (item) => {
+    setActiveTab(item.id);
+    if (item.target === 'top') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      const elem = document.getElementById(item.target);
+      if (elem) {
+        elem.scrollIntoView({ behavior: 'smooth', block: item.id === 'translator' ? 'center' : 'start' });
+      }
+    }
+  };
 
   const navBg = darkMode
     ? scrolled
@@ -32,7 +44,7 @@ export default function Navbar({ activeTab, setActiveTab, darkMode, toggleDarkMo
 
         {/* ── Logo ── */}
         <button
-          onClick={() => setActiveTab('home')}
+          onClick={() => handleItemClick({ id: 'home', target: 'top' })}
           className="flex items-center gap-3 group shrink-0"
         >
           <motion.div
@@ -57,7 +69,7 @@ export default function Navbar({ activeTab, setActiveTab, darkMode, toggleDarkMo
           {menuItems.map((item) => (
             <button
               key={item.id}
-              onClick={() => setActiveTab(item.id)}
+              onClick={() => handleItemClick(item)}
               className={`relative px-4 py-1.5 rounded-lg text-sm font-semibold tracking-wide transition-all duration-200 ${
                 activeTab === item.id
                   ? darkMode ? 'text-white' : 'text-gray-900'
@@ -85,7 +97,7 @@ export default function Navbar({ activeTab, setActiveTab, darkMode, toggleDarkMo
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
             onClick={toggleHistory}
-            title="Translation History"
+            title="Translation History & Stats"
             className={`relative w-9 h-9 rounded-xl border flex items-center justify-center transition-all ${
               darkMode
                 ? 'border-white/[0.08] bg-white/[0.04] text-[#8b9cc0] hover:text-[#00d68f] hover:border-[#00d68f]/30'
@@ -118,7 +130,7 @@ export default function Navbar({ activeTab, setActiveTab, darkMode, toggleDarkMo
           <motion.button
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
-            onClick={() => setActiveTab('translator')}
+            onClick={() => handleItemClick({ id: 'translator', target: 'translator-workspace' })}
             className="btn-primary ml-1 !py-2 !px-4 !rounded-xl !text-sm"
           >
             Start Translating
@@ -176,7 +188,7 @@ export default function Navbar({ activeTab, setActiveTab, darkMode, toggleDarkMo
             {menuItems.map((item) => (
               <button
                 key={item.id}
-                onClick={() => { setActiveTab(item.id); setMobileOpen(false); }}
+                onClick={() => { handleItemClick(item); setMobileOpen(false); }}
                 className={`w-full text-left px-4 py-3 rounded-xl text-sm font-semibold mb-1 last:mb-0 transition-all ${
                   activeTab === item.id
                     ? 'bg-[#00d68f]/10 text-[#00d68f] border border-[#00d68f]/20'
@@ -190,7 +202,7 @@ export default function Navbar({ activeTab, setActiveTab, darkMode, toggleDarkMo
             ))}
             <div className="mt-3 pt-3 border-t border-white/[0.06]">
               <button
-                onClick={() => { setActiveTab('translator'); setMobileOpen(false); }}
+                onClick={() => { handleItemClick({ id: 'translator', target: 'translator-workspace' }); setMobileOpen(false); }}
                 className="btn-primary w-full justify-center !rounded-xl !text-sm"
               >
                 Start Translating
